@@ -59,12 +59,12 @@ Tabla: Revisiones del juez sobre los Pull Requests del proyecto {#tab:revisiones
 
 | Indicador | Valor |
 |---|---:|
-| Pull Requests con veredicto del juez | 45 |
-| Rondas de revisión en total | 80 |
-| Aprobados en la primera ronda | 14 |
+| Pull Requests con veredicto del juez | 46 |
+| Rondas de revisión en total | 81 |
+| Aprobados en la primera ronda | 15 |
 | Pull Requests que necesitaron 2 rondas | 27 |
 | Pull Requests que necesitaron 3 rondas | 4 |
-| Terminados con veredicto APROBADO | 45 |
+| Terminados con veredicto APROBADO | 46 |
 | Hallazgos de severidad bloqueante | 31 |
 | Hallazgos de severidad mayor | 65 |
 | Hallazgos de severidad menor | 60 |
