@@ -563,7 +563,7 @@ func nuevoDatosTB2(s sintesis) datosTB2 {
 	slices.Sort(jwt)
 	for _, a := range jwt {
 		if d.APIJWTArchivo == "" || strings.Contains(a, "deez") {
-			d.APIJWTArchivo = a
+			d.APIJWTArchivo = filepath.ToSlash(a)
 		}
 	}
 	if d.APIJWTArchivo != "" {

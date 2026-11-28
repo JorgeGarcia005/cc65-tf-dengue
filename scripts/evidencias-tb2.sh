@@ -233,7 +233,11 @@ p_informe() {
   # Word, para que refleje la historia completa del repositorio.
   registrar gestion "Ramas, etiquetas, Pull Requests y commits por autor" p_gestion
   echo "-- go run ./cmd/informe (cifras, figuras y fragmentos desde reports/)"
-  go run ./cmd/informe 2>&1 | grep -v "^.* escrito "
+  # La salida se guarda primero: así cuenta el código de go run, y no el de
+  # grep, que da 1 cuando no queda ninguna región por regenerar (paso repetido).
+  local salida
+  salida=$(go run ./cmd/informe 2>&1)
+  grep -v "^.* escrito " <<<"$salida" || true
   echo "-- el informe coincide con el repositorio y no tiene referencias rotas"
   go test -count=1 ./cmd/informe ./cmd/word
   echo "-- go run ./cmd/word -final (falla si falta una captura o una evidencia)"
@@ -264,6 +268,8 @@ muestra() {
   body=${resp#*$'\n\n'}
   [[ "$body" == "$resp" ]] && body=""
   codigo=$(head -1 <<<"$cab" | awk '{print $2}')
+  # El estado de la caché queda en un archivo: muestra también se usa dentro de $( ).
+  grep -i '^x-cache:' <<<"$cab" | awk '{print toupper($2)}' > "${XCACHE_ARCH:-/dev/null}" || true
   echo "<<< $(head -1 <<<"$cab")"
   grep -iE '^(content-type|x-cache|location|retry-after|cache-control):' <<<"$cab" || true
   body=$(sed -E 's/"(token|ticket)":"[^"]*"/"\1":"<\1 omitido>"/g' <<<"$body")
@@ -283,12 +289,26 @@ p_contratos() {
   TOK_ADMIN=$(login "$(env_de VIGIA_ADMIN_CORREO)" "$(env_de VIGIA_ADMIN_CLAVE)")
   [[ -n "$TOK_ANALISTA" && -n "$TOK_ADMIN" ]] ||
     { echo "no se pudo iniciar sesión (¿sistema arriba? API=:8080 DEMO=true docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.api.yml up -d)"; return 1; }
-  local caso='{"departamento":"LORETO","ano":2025,"semana":9,"edad":7,"tipo_edad":"A","sexo":"F"}'
   echo "-- 1. Inicio de sesión del analista"
   muestra 200 POST /api/v1/auth/login - "{\"correo\":\"$ca\",\"clave\":\"$cc\"}"
-  echo "-- 2. Predicción de un caso (la primera vez se calcula; la segunda sale de Redis)"
-  muestra 200 POST /api/v1/predicciones analista "$caso" 1400
+  echo "-- 2. Predicción de un caso: la primera vez se calcula (MISS); repetida, sale de Redis (HIT)"
+  # Semana y edad al azar en cada corrida (como el caso 5 de Postman), para que
+  # la primera predicción sea nueva aunque el paso se repita sin reiniciar
+  # Redis; si por azar ya estaba en la caché, se elige otra (hasta 5 veces).
+  XCACHE_ARCH=$(mktemp)
+  local caso intento salida xc=""
+  for intento in 1 2 3 4 5; do
+    caso="{\"departamento\":\"LORETO\",\"ano\":2025,\"semana\":$((RANDOM % 52 + 1)),\"edad\":$((RANDOM % 80 + 1)),\"tipo_edad\":\"A\",\"sexo\":\"F\"}"
+    salida=$(muestra 200 POST /api/v1/predicciones analista "$caso" 1400)
+    xc=$(cat "$XCACHE_ARCH")
+    [[ "$xc" == MISS ]] && break
+  done
+  printf '%s\n\n' "$salida"
+  [[ "$xc" == MISS ]] || { echo "la primera predicción debía calcularse (X-Cache: MISS) y llegó «$xc»"; return 1; }
   muestra 200 POST /api/v1/predicciones analista "$caso" 300
+  xc=$(cat "$XCACHE_ARCH")
+  [[ "$xc" == HIT ]] || { echo "la predicción repetida debía salir de Redis (X-Cache: HIT) y llegó «$xc»"; return 1; }
+  rm -f "$XCACHE_ARCH"; XCACHE_ARCH=""
   echo "-- 3. Consulta inválida: falta la edad"
   muestra 400 POST /api/v1/predicciones analista '{"departamento":"LORETO","ano":2025,"semana":9,"sexo":"F"}'
   echo "-- 4. Modelo publicado, riesgo para el mapa y evaluación (respuestas recortadas)"
@@ -313,8 +333,8 @@ p_gestion() {
   done
   echo "-- etiquetas de entrega"
   git tag -l --format='%(refname:short)  %(creatordate:short)  %(subject)'
-  echo "-- Pull Requests integrados con merge commit en integracion/tb2 (TB2)"
-  git log --merges --first-parent --format='%h %ad %s' --date=short origin/integracion/tb2 ^origin/develop | grep 'Merge pull request' || true
+  echo "-- Pull Requests integrados en integracion/tb2 (TB2): por squash hasta el #85, con merge commit desde el #86"
+  git log --first-parent --format='%h %ad %s' --date=short origin/integracion/tb2 ^origin/develop | grep -E '\(#[0-9]+\)|Merge pull request' || true
   echo "-- Pull Requests integrados hasta la PC4 (develop; squash y merge commits)"
   git log --first-parent --format='%s' origin/develop | grep -cE '\(#[0-9]+\)|Merge pull request' || true
   echo "-- commits por autor en todas las ramas (sin correos)"
