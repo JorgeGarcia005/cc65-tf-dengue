@@ -15,7 +15,7 @@ var (
 	// Formato de los primeros veredictos (PR-39 a PR-47): la decisión en
 	// negrita al comienzo de una línea.
 	reDecisionAntigua = regexp.MustCompile(`(?m)^\*\*(APROBADO|CAMBIOS|RECHAZADO)\b`)
-	reHallazgo        = regexp.MustCompile(`(?m)^###\s+H\d+\b.*·\s*(BLOQUEANTE|MAYOR|MENOR)\s*$`)
+	reHallazgo        = regexp.MustCompile(`(?m)^###\s+H\d+\b.*·\s*(BLOQUEANTE|MAYOR|MENOR)\b`)
 	reRondaArch       = regexp.MustCompile(`^ronda-(\d+)\.md$`)
 )
 

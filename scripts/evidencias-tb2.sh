@@ -233,7 +233,11 @@ p_informe() {
   # Word, para que refleje la historia completa del repositorio.
   registrar gestion "Ramas, etiquetas, Pull Requests y commits por autor" p_gestion
   echo "-- go run ./cmd/informe (cifras, figuras y fragmentos desde reports/)"
-  go run ./cmd/informe 2>&1 | grep -v "^.* escrito "
+  # La salida se guarda primero: así cuenta el código de go run, y no el de
+  # grep, que da 1 cuando no queda ninguna región por regenerar (paso repetido).
+  local salida
+  salida=$(go run ./cmd/informe 2>&1)
+  grep -v "^.* escrito " <<<"$salida" || true
   echo "-- el informe coincide con el repositorio y no tiene referencias rotas"
   go test -count=1 ./cmd/informe ./cmd/word
   echo "-- go run ./cmd/word -final (falla si falta una captura o una evidencia)"
@@ -329,8 +333,8 @@ p_gestion() {
   done
   echo "-- etiquetas de entrega"
   git tag -l --format='%(refname:short)  %(creatordate:short)  %(subject)'
-  echo "-- Pull Requests integrados con merge commit en integracion/tb2 (TB2)"
-  git log --merges --first-parent --format='%h %ad %s' --date=short origin/integracion/tb2 ^origin/develop | grep 'Merge pull request' || true
+  echo "-- Pull Requests integrados en integracion/tb2 (TB2): por squash hasta el #85, con merge commit desde el #86"
+  git log --first-parent --format='%h %ad %s' --date=short origin/integracion/tb2 ^origin/develop | grep -E '\(#[0-9]+\)|Merge pull request' || true
   echo "-- Pull Requests integrados hasta la PC4 (develop; squash y merge commits)"
   git log --first-parent --format='%s' origin/develop | grep -cE '\(#[0-9]+\)|Merge pull request' || true
   echo "-- commits por autor en todas las ramas (sin correos)"

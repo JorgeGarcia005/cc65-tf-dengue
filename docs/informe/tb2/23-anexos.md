@@ -105,11 +105,11 @@ Tabla: Catálogo de pruebas automáticas del repositorio {#tab:catalogo-pruebas}
 | `internal/maquina` | 3 | 0 | Descripción del equipo de cada benchmark |
 | `internal/ml` | 30 | 1 | Gradiente (diferencias finitas), worker pool igual bit a bit al secuencial, entrenamiento |
 | `internal/ws` | 13 | 0 | Handshake RFC 6455, frames, límites y hub que no bloquea |
-| `web/src/pruebas` (Vitest, 12 archivos) | 156 | — | Guardas de ruta, cliente de la API, vistas, reductor del panel, réplica y reconexión del WebSocket |
+| `web/src/pruebas` (Vitest, 12 archivos) | 162 | — | Guardas de ruta, cliente de la API, vistas, reductor del panel, réplica y reconexión del WebSocket |
 | `web/e2e` (Playwright) | 9 | — | Flujos por rol contra el sistema desplegado, con capturas |
-| **Total** | **533** | **1** | |
+| **Total** | **539** | **1** | |
 
-Nota: Funciones `Test*` y `Fuzz*` de los archivos `*_test.go` y casos `it(…)`/`test(…)` de la SPA, contados por `cmd/informe`; varias pruebas de Go recorren tablas de casos, así que el número de casos ejecutados es mayor. Además: `spin/verificar.sh` (sección 10), la colección de Postman (sección 12.4), `cmd/seguridad` (sección 15.5) y las pruebas en Docker del CI (sección 9).
+Nota: Funciones `Test*` y `Fuzz*` de los archivos `*_test.go` y bloques `it(…)`, `it.each(…)` y `test(…)` de la SPA, contados por `cmd/informe`; varias pruebas de Go y los `it.each` recorren tablas de casos, así que el número de casos ejecutados es mayor (la salida de Vitest y de `go test` está en la sección 17.3). Además: `spin/verificar.sh` (sección 10), la colección de Postman (sección 12.4), `cmd/seguridad` (sección 15.5) y las pruebas en Docker del CI (sección 9).
 <!-- /generado -->
 
 ## Anexo F. Reporte de participación

@@ -25,7 +25,7 @@ Nota: Elaboración propia a partir de `AGENTS.md`.
 - **Un Pull Request por issue**, con la plantilla del repositorio: qué cambia, cómo explicarlo en la sustentación, criterios de aceptación con el comando que los verifica, verificación, rúbrica que mueve y uso de IA.
 - **Commits en español**, en imperativo y con el formato convencional (`feat(ml): agrega reducción ordenada`).
 - **Integración continua** en cada Pull Request: `gofmt`, `go vet` y `go test -race`; pruebas de la SPA; MongoDB y Redis reales; Spin; validación del OpenAPI; imagen de Docker con el clúster y la prueba de caída de un nodo. Un Pull Request con el CI en rojo no se integra.
-- **Integración con *merge commit*** en la TB2, para que la historia conserve cada Pull Request como una unidad.
+- **Integración con *merge commit*** en la TB2 desde el Pull Request #86, para que la historia conserve cada Pull Request como una unidad; los anteriores de la TB2 (#74 a #85) y los de la PC3 y la PC4 se integraron por *squash*, un commit por Pull Request.
 
 La evidencia siguiente, tomada del repositorio al cerrar el informe, muestra las ramas principales, las etiquetas de cada entrega, los Pull Requests integrados y los commits de cada autor:
 
@@ -59,15 +59,15 @@ Tabla: Revisiones del juez sobre los Pull Requests del proyecto {#tab:revisiones
 
 | Indicador | Valor |
 |---|---:|
-| Pull Requests con veredicto del juez | 41 |
-| Rondas de revisión en total | 76 |
-| Aprobados en la primera ronda | 10 |
+| Pull Requests con veredicto del juez | 45 |
+| Rondas de revisión en total | 80 |
+| Aprobados en la primera ronda | 14 |
 | Pull Requests que necesitaron 2 rondas | 27 |
 | Pull Requests que necesitaron 3 rondas | 4 |
-| Terminados con veredicto APROBADO | 41 |
+| Terminados con veredicto APROBADO | 45 |
 | Hallazgos de severidad bloqueante | 31 |
-| Hallazgos de severidad mayor | 64 |
-| Hallazgos de severidad menor | 48 |
+| Hallazgos de severidad mayor | 65 |
+| Hallazgos de severidad menor | 60 |
 
 Nota: Cuenta los archivos `ronda-<k>.md` de `docs/agentes/revisiones/PR-<n>/`: la decisión de cada ronda y los hallazgos con su severidad. Generado por `cmd/informe`.
 <!-- /generado -->

@@ -56,7 +56,7 @@ func catalogoGo(raiz string) (map[string][3]int, error) {
 	return out, err
 }
 
-var reCasoJS = regexp.MustCompile(`(?m)^\s*(it|test)\(`)
+var reCasoJS = regexp.MustCompile(`(?m)^\s*(it|test)(\.each)?\(`)
 
 // casosJS cuenta los casos it(…) / test(…) de los archivos que cumplen patrón.
 func casosJS(patron string) (archivos, casos int, err error) {
@@ -128,8 +128,12 @@ func regionPruebas() (string, error) {
 	var tt, tb int
 	for _, p := range paquetes {
 		c := cat[p]
+		desc, ok := descripcionPaquete[p]
+		if !ok {
+			return "", fmt.Errorf("pruebas: falta la descripción de %s en descripcionPaquete", p)
+		}
 		tt, tb = tt+c[0]+c[2], tb+c[1]
-		fmt.Fprintf(&b, "| `%s` | %d | %d | %s |\n", p, c[0]+c[2], c[1], descripcionPaquete[p])
+		fmt.Fprintf(&b, "| `%s` | %d | %d | %s |\n", p, c[0]+c[2], c[1], desc)
 	}
 	fu, cu, err := casosJS("web/src/pruebas/*.test.ts*")
 	if err != nil {
@@ -142,6 +146,6 @@ func regionPruebas() (string, error) {
 	fmt.Fprintf(&b, "| `web/src/pruebas` (Vitest, %d archivos) | %d | — | Guardas de ruta, cliente de la API, vistas, reductor del panel, réplica y reconexión del WebSocket |\n", fu, cu)
 	fmt.Fprintf(&b, "| `web/e2e` (Playwright) | %d | — | Flujos por rol contra el sistema desplegado, con capturas |\n", ce)
 	fmt.Fprintf(&b, "| **Total** | **%d** | **%d** | |\n", tt+cu+ce, tb)
-	b.WriteString("\nNota: Funciones `Test*` y `Fuzz*` de los archivos `*_test.go` y casos `it(…)`/`test(…)` de la SPA, contados por `cmd/informe`; varias pruebas de Go recorren tablas de casos, así que el número de casos ejecutados es mayor. Además: `spin/verificar.sh` (sección 10), la colección de Postman (sección 12.4), `cmd/seguridad` (sección 15.5) y las pruebas en Docker del CI (sección 9).\n")
+	b.WriteString("\nNota: Funciones `Test*` y `Fuzz*` de los archivos `*_test.go` y bloques `it(…)`, `it.each(…)` y `test(…)` de la SPA, contados por `cmd/informe`; varias pruebas de Go y los `it.each` recorren tablas de casos, así que el número de casos ejecutados es mayor (la salida de Vitest y de `go test` está en la sección 17.3). Además: `spin/verificar.sh` (sección 10), la colección de Postman (sección 12.4), `cmd/seguridad` (sección 15.5) y las pruebas en Docker del CI (sección 9).\n")
 	return b.String(), nil
 }
