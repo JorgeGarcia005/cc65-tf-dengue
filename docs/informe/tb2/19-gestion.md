@@ -80,7 +80,7 @@ Tabla: Revisiones del juez sobre los Pull Requests del proyecto {#tab:revisiones
 Nota: Cuenta los archivos `ronda-<k>.md` de `docs/agentes/revisiones/PR-<n>/`: la decisión de cada ronda y los hallazgos con su severidad. Generado por `cmd/informe`.
 <!-- /generado -->
 
-Dos Pull Requests de la TB2 se integraron sin veredicto del juez, solo con revisión humana y el CI en verde: el #88, que corrigió una prueba intermitente del WebSocket, y el #100, la guía de evidencias para José. Se declaran aquí para que la tabla refleje exactamente lo ocurrido.
+Tres Pull Requests de la TB2 se integraron sin esperar el veredicto del juez, con el CI en verde: el #88, que corrigió una prueba intermitente del WebSocket; el #100, la guía de evidencias para José; y el #111, las evidencias de José con ajustes al texto, a los diagramas y a los guiones de evidencias, integrado por su autor. Se declaran aquí para que la tabla refleje exactamente lo ocurrido; si el juez revisa alguno después de integrado, su veredicto se suma a la tabla al regenerar el informe.
 
 **Qué aportó la revisión.** Los hallazgos bloqueantes fueron errores que habrían llegado a la entrega: un modelo anunciado como publicado que la base de datos no había guardado, una carrera en una prueba que daba por buena una versión desfasada, un guion de seguridad que podía omitir casos sin avisarlo, entre otros. Varios de ellos se convirtieron en pruebas automáticas que hoy los impiden. Las decisiones de diseño caras de revertir, como el protocolo del clúster, pasaron además por un debate escrito entre implementador y juez antes de escribir código (ADR-0005).
 
