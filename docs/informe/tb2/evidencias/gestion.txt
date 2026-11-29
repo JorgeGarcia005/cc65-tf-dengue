@@ -1,7 +1,7 @@
 # evidencia: gestion — Ramas, etiquetas, Pull Requests y commits por autor
-# fecha: 2026-11-28 22:13:55 -0500
+# fecha: 2026-11-28 23:26:49 -0500
 # máquina: deez (Linux x86_64)
-# commit: b628576 (feature/70-evidencias)
+# commit: 73a6b51 (feature/70-evidencias)
 
 -- ramas principales y de entrega en origin
 origin/develop
@@ -46,7 +46,7 @@ b405959 2026-11-21 chore(ci): integra la TB2 en integracion/tb2 sin tocar la ent
 23
 -- commits por autor en todas las ramas (sin correos)
    171	Jorge Rolando García Roca
-    80	José Javier Villanueva Aramburú
+    87	José Javier Villanueva Aramburú
     65	Claude (agente implementador)
     55	JorgeGarcia005
      3	dependabot[bot]

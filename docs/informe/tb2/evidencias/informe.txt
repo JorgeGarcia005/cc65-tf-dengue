@@ -1,7 +1,7 @@
 # evidencia: informe — Informe final: cmd/informe y cmd/word -final
-# fecha: 2026-11-28 22:13:55 -0500
+# fecha: 2026-11-28 23:26:49 -0500
 # máquina: deez (Linux x86_64)
-# commit: b628576 (feature/70-evidencias)
+# commit: 73a6b51 (feature/70-evidencias)
 
 == Ramas, etiquetas, Pull Requests y commits por autor
 -- ramas principales y de entrega en origin
@@ -47,18 +47,19 @@ b405959 2026-11-21 chore(ci): integra la TB2 en integracion/tb2 sin tocar la ent
 23
 -- commits por autor en todas las ramas (sin correos)
    171	Jorge Rolando García Roca
-    80	José Javier Villanueva Aramburú
+    87	José Javier Villanueva Aramburú
     65	Claude (agente implementador)
     55	JorgeGarcia005
      3	dependabot[bot]
 == OK → docs/informe/tb2/evidencias/gestion.txt
 -- go run ./cmd/informe (cifras, figuras y fragmentos desde reports/)
+2026/11/28 23:26:50 regiones regeneradas en docs/informe/tb2/15-seguridad.md
 -- el informe coincide con el repositorio y no tiene referencias rotas
-ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/informe	0.146s
-ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/word	0.682s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/informe	0.162s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/word	0.687s
 -- go run ./cmd/word -final (falla si falta una captura o una evidencia)
-2026/11/28 22:13:58 escrito entregables/1ACC0065_TB2_202610_Informe_U202311894.docx (2179 KB, 23 secciones)
-2026/11/28 22:13:58 escrito entregables/1ACC0065_TB2_202610_Informe_U202211490.docx (2179 KB, 23 secciones)
--rw-r--r-- 1 master master 2232044 Nov 28 22:13 entregables/1ACC0065_TB2_202610_Informe_U202211490.docx
--rw-r--r-- 1 master master 2232044 Nov 28 22:13 entregables/1ACC0065_TB2_202610_Informe_U202311894.docx
+2026/11/28 23:26:52 escrito entregables/1ACC0065_TB2_202610_Informe_U202311894.docx (2183 KB, 23 secciones)
+2026/11/28 23:26:52 escrito entregables/1ACC0065_TB2_202610_Informe_U202211490.docx (2183 KB, 23 secciones)
+-rw-r--r-- 1 master master 2235909 Nov 28 23:26 entregables/1ACC0065_TB2_202610_Informe_U202211490.docx
+-rw-r--r-- 1 master master 2235909 Nov 28 23:26 entregables/1ACC0065_TB2_202610_Informe_U202311894.docx
 # resultado: OK

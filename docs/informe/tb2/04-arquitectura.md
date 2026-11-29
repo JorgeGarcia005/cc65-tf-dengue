@@ -84,7 +84,7 @@ Tabla: Restricciones, cómo se cumplen y cómo se comprueban {#tab:restricciones
 | Más de 1 000 000 de registros procesados de forma concurrente | Enunciado y rúbrica | *Worker pool* sobre bloques del CSV completo | `reports/limpieza.json`: <!--v:miles .S.L.L.Entradas-->1 065 274<!--/v--> filas leídas |
 | Goroutines y canales; sin condiciones de carrera | Enunciado, rúbrica y `AGENTS.md` | Acumuladores privados por bloque; estado compartido solo con canal, mutex o atómicos | `go test -race ./...` en el trabajo «Go» del CI |
 | Comunicación TCP entre los nodos y el coordinador | Enunciado | Protocolo propio de JSON por línea (sección 9.2) | Tests de `internal/cluster`; modelo Promela verificado con Spin |
-| API en menos de 100 ms | Enunciado | Predicción como producto punto, modelo en memoria, caché Redis | `cmd/benchapi` (sección 13): p95 de <!--v:dos (index .APIJWT.Corridas 0).P95-->4,09<!--/v--> ms |
+| API en menos de 100 ms | Enunciado | Predicción como producto punto, modelo en memoria, caché Redis | `cmd/benchapi` (sección 13): p95 de <!--v:dos (index .APIJWT.Corridas 0).P95-->1,62<!--/v--> ms |
 | MongoDB persistente y Redis como caché | Enunciado | `internal/almacen` | Trabajo «MongoDB y Redis» del CI (tests de integración) |
 | WebSocket para el tiempo real; JWT | Enunciado | `internal/ws` (RFC 6455) e `internal/auth` (HS256) | Tests de `internal/ws`, `internal/auth` e `internal/api` |
 | Núcleo con biblioteca estándar; terceros solo para MongoDB y Redis; sin bibliotecas de ML | `AGENTS.md`, aprobado por el profesor (ADR-0003) | `go.mod` declara solo los dos drivers | Revisión del juez en cada PR; `go.mod` |

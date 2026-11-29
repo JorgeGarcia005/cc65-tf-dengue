@@ -1,19 +1,187 @@
 # evidencia: bd — Cadena del entrenamiento en MongoDB y Redis
-# fecha: 2026-11-28 02:07:54 -0500
+# fecha: 2026-11-28 23:22:07 -0500
 # máquina: deez (Linux x86_64)
-# commit: 32ee6a1 (feature/70-evidencias)
+# commit: 73a6b51 (feature/70-evidencias)
 
 == MongoDB (cc65_dengue)
 -- modelos: 12 documentos; índices {"_id":1}, {"publicado":-1}, {"entrenamientos.id":1}
--- entrenamientos: 11 documentos; índices {"_id":1}, {"inicio":-1}, {"estado":1}
--- predicciones: 9395 documentos; índices {"_id":1}, {"fecha":-1} TTL 7776000s, {"version_modelo":1,"consulta.departamento":1}
+-- entrenamientos: 16 documentos; índices {"_id":1}, {"inicio":-1}, {"estado":1}
+-- predicciones: 11364 documentos; índices {"_id":1}, {"fecha":-1} TTL 7776000s, {"version_modelo":1,"consulta.departamento":1}
 -- usuarios: 2 documentos; índices {"_id":1}
 -- usuarios por rol: admin 1, analista 1; claves guardadas como hash PBKDF2-SHA256: 2 de 2
-== Cadena del entrenamiento ent-20261128T070352-b77aa7d4aea135ae
+== Cadena del entrenamiento ent-20261129T042200-89c42d4cd99ed53a
    estado terminado, 600/600 épocas, pérdida final 0.6700654760947148, 3 nodos, 0 reasignaciones
-   modelo 8caf13037075 publicado 2026-11-28T07:04:01.922Z
-   predicciones con esa versión: 2131 (500 desde la caché)
+   modelo 8caf13037075 publicado 2026-11-29T04:22:05.926Z
+   predicciones con esa versión: 4100 (935 desde la caché)
+   de esta corrida (desde el inicio del entrenamiento): 1956 (428 desde la caché); el resto es de corridas anteriores con el mismo modelo
+== Documentos de ejemplo (arreglos largos recortados)
+-- modelos (el _id es la versión; trae el resumen del entrenamiento que lo publicó)
+{
+  "_id": "8caf13037075",
+  "ajuste_prior": 1.9417367947247934,
+  "generado": "2026-11-28T07:04:01Z",
+  "pesos": [
+    0.01673636669541834,
+    0.0873016163401996,
+    0.04827658651621471,
+    "… 26 más …",
+    0.5721104225804389,
+    -0.0027306669684939314,
+    0.0022000802479075626
+  ],
+  "publicado": {
+    "$date": "2026-11-29T04:22:05.926Z"
+  },
+  "umbral": 0.5,
+  "entrenamientos": [
+    {
+      "id": "ent-20261129T042200-89c42d4cd99ed53a",
+      "epoca": 600,
+      "perdida": 0.6700654760947148,
+      "historia": [
+        0.6931471805600504,
+        0.6863137620874651,
+        "… 596 más …",
+        0.6700656207660306,
+        0.6700654760947148
+      ],
+      "nodos": "3 nodos (el detalle está en el documento de entrenamientos)",
+      "reasignaciones": 0,
+      "fin": {
+        "$date": "2026-11-29T04:22:05.926Z"
+      }
+    }
+  ]
+}
+-- entrenamientos (el que se sigue arriba)
+{
+  "_id": "ent-20261129T042200-89c42d4cd99ed53a",
+  "estado": "terminado",
+  "epocas": 600,
+  "tasa": 2,
+  "lambda": 0.0001,
+  "epoca": 600,
+  "perdida": 0.6700654760947148,
+  "historia": [
+    0.6931471805600504,
+    0.6863137620874651,
+    "… 596 más …",
+    0.6700656207660306,
+    0.6700654760947148
+  ],
+  "nodos": [
+    {
+      "nombre": "b97c58143b1c",
+      "remoto": "172.19.0.7:33280",
+      "workers": 16,
+      "sano": true,
+      "carga": 1,
+      "motivo": "",
+      "metricas": {
+        "epoca": 600,
+        "shards": 1,
+        "calculoms": 4.938,
+        "latenciams": 6.13,
+        "redms": 1.192,
+        "usocpu": 0.40975597407857434
+      }
+    },
+    {
+      "nombre": "4cc2fc5e767a",
+      "remoto": "172.19.0.6:40046",
+      "workers": 16,
+      "sano": true,
+      "carga": 1,
+      "motivo": "",
+      "metricas": {
+        "epoca": 600,
+        "shards": 1,
+        "calculoms": 6.538,
+        "latenciams": 7.477,
+        "redms": 0.939,
+        "usocpu": 0.3099762924441725
+      }
+    },
+    {
+      "nombre": "b2ea69f329fa",
+      "remoto": "172.19.0.5:55124",
+      "workers": 16,
+      "sano": true,
+      "carga": 1,
+      "motivo": "",
+      "metricas": {
+        "epoca": 600,
+        "shards": 1,
+        "calculoms": 7.152,
+        "latenciams": 8.068,
+        "redms": 0.916,
+        "usocpu": 0.28648454977628635
+      }
+    }
+  ],
+  "reasignaciones": 0,
+  "inicio": {
+    "$date": "2026-11-29T04:22:00.464Z"
+  },
+  "fin": {
+    "$date": "2026-11-29T04:22:05.926Z"
+  },
+  "version_modelo": "8caf13037075"
+}
+-- predicciones: una calculada (MISS)
+{
+  "_id": {
+    "$oid": "6b0ba86fe595ab4f20db07d7"
+  },
+  "fecha": {
+    "$date": "2026-11-29T04:22:06.931Z"
+  },
+  "version_modelo": "8caf13037075",
+  "consulta": {
+    "departamento": "MADRE DE DIOS",
+    "ano": 2018,
+    "semana": 40,
+    "edad_anios": 65,
+    "sexo": "F"
+  },
+  "riesgo": 0.25291594841693,
+  "clase": 1,
+  "desde_cache": false,
+  "microsegundos": 528
+}
+-- predicciones: una desde Redis (HIT)
+{
+  "_id": {
+    "$oid": "6b0ba86fe595ab4f20db0973"
+  },
+  "fecha": {
+    "$date": "2026-11-29T04:22:07.060Z"
+  },
+  "version_modelo": "8caf13037075",
+  "consulta": {
+    "departamento": "CAJAMARCA",
+    "ano": 2018,
+    "semana": 30,
+    "edad_anios": 83,
+    "sexo": "F"
+  },
+  "riesgo": 0.18250097826721756,
+  "clase": 1,
+  "desde_cache": true,
+  "microsegundos": 224
+}
+-- usuarios (correo y hash enmascarados)
+{
+  "_id": "ana…@vigia.pe",
+  "hash": "pbkdf2-sha256$600000$…",
+  "rol": "analista",
+  "creado": {
+    "$date": "2026-11-29T04:21:58.333Z"
+  }
+}
 == Redis
-   claves pred:8caf13037075:*: 2032; pred:8caf13037075:CUSCO:2013:44:38:M con TTL 86297 s
+   claves pred:8caf13037075:*: 2032; pred:8caf13037075:MADRE DE DIOS:2018:36:1:M con TTL 86399 s
+   GET pred:8caf13037075:MADRE DE DIOS:2018:36:1:M:
+   {"riesgo":0.2296525286291799,"probabilidad_ponderada":0.67512613519156,"clase":1,"etiqueta":"con signos de alarma o grave","umbral":0.5,"departamento_modelo":"MADRE DE DIOS","version_modelo":"8caf13037075","logit":0.7314625416510321,"sesgo":0.0022000802479075626,"contribuciones":[{"variable":"edad_z","valor":-1.5463050068488986,"peso":0.01673636669541834,"aporte":-0.025879527617584535},{"variable"…
 OK: cadena completa para la versión 8caf13037075
 # resultado: OK

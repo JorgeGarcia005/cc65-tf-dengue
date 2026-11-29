@@ -10,11 +10,11 @@ Tabla: Imágenes del despliegue {#tab:imagenes}
 
 | Imagen | Archivo | Qué contiene | Servicios que la usan | Tamaño |
 |---|---|---|---|---:|
-| `cc65-tf` | `deploy/Dockerfile` | `coordinator` y `node` | `coordinator`, `node` (N réplicas) | <!--v:.TamanoImagen "cc65-tf"-->—<!--/v--> |
-| `cc65-tf-datos` | `deploy/Dockerfile.datos` | `loader`, `gold` y `entrenar` (Parte A) | `loader`, `gold`, `entrenar` (perfil `datos`) | <!--v:.TamanoImagen "cc65-tf-datos"-->—<!--/v--> |
-| `cc65-tf-web` | `deploy/Dockerfile.web` | `web` (servidor estático en Go) y el *build* de la SPA | `web` | <!--v:.TamanoImagen "cc65-tf-web"-->—<!--/v--> |
-| `mongo:7.0.14` | Oficial | MongoDB | `mongo` | <!--v:.TamanoImagen "mongo"-->—<!--/v--> |
-| `redis:7.4.1` | Oficial | Redis | `redis` | <!--v:.TamanoImagen "redis"-->—<!--/v--> |
+| `cc65-tf` | `deploy/Dockerfile` | `coordinator` y `node` | `coordinator`, `node` (N réplicas) | <!--v:.TamanoImagen "cc65-tf"-->25,2 MB<!--/v--> |
+| `cc65-tf-datos` | `deploy/Dockerfile.datos` | `loader`, `gold` y `entrenar` (Parte A) | `loader`, `gold`, `entrenar` (perfil `datos`) | <!--v:.TamanoImagen "cc65-tf-datos"-->15,3 MB<!--/v--> |
+| `cc65-tf-web` | `deploy/Dockerfile.web` | `web` (servidor estático en Go) y el *build* de la SPA | `web` | <!--v:.TamanoImagen "cc65-tf-web"-->16 MB<!--/v--> |
+| `mongo:7.0.14` | Oficial | MongoDB | `mongo` | <!--v:.TamanoImagen "mongo"-->1,06 GB<!--/v--> |
+| `redis:7.4.1` | Oficial | Redis | `redis` | <!--v:.TamanoImagen "redis"-->175 MB<!--/v--> |
 
 Nota: Las versiones de MongoDB y Redis están fijadas para que el despliegue sea reproducible. El tamaño es el que informa `docker image ls` en la máquina de referencia (evidencia del paso «servicio», sección 5.7). Fuente: `deploy/`.
 

@@ -109,7 +109,7 @@ Tabla: Resumen de las pruebas de rendimiento {#tab:resumen-rendimiento}
 | Limpieza de <!--v:miles .LoaderRef.Filas-->1 065 274<!--/v--> filas | *Speedup* de <!--v:dos (index .LoaderRef.Mediciones 4).Speedup-->3,25<!--/v--> con <!--v:(index .LoaderRef.Mediciones 4).Workers-->16<!--/v--> workers | Silver igual al secuencial | @tab:bench-loader |
 | Gradiente de una época (datos reales) | *Speedup* de <!--v:dos (index .GradGold.Mediciones 5).Speedup-->10,10<!--/v--> con <!--v:(index .GradGold.Mediciones 5).Workers-->16<!--/v--> workers | Igual bit a bit | @tab:bench-gradiente-gold |
 | Entrenamiento distribuido | *Speedup* de <!--v:dos (index .Cluster.Mediciones .Ultimo).Speedup-->4,80<!--/v--> con <!--v:(index .Cluster.Mediciones .Ultimo).Nodos-->5<!--/v--> nodos (eficiencia <!--v:dos (index .Cluster.Mediciones .Ultimo).Eficiencia-->0,96<!--/v-->) | Igual bit a bit | @tab:cluster |
-| API de predicción con JWT | p95 de <!--v:dos (index .APIJWT.Corridas 0).P95-->4,09<!--/v--> ms (caché fría) y <!--v:dos (index .APIJWT.Corridas 1).P95-->3,60<!--/v--> ms (caliente), límite 100 ms | Sin errores; aciertos de caché esperados | @tab:latencia |
+| API de predicción con JWT | p95 de <!--v:dos (index .APIJWT.Corridas 0).P95-->1,62<!--/v--> ms (caché fría) y <!--v:dos (index .APIJWT.Corridas 1).P95-->1,71<!--/v--> ms (caliente), límite 100 ms | Sin errores; aciertos de caché esperados | @tab:latencia |
 | Observar el entrenamiento en vivo | Diferencia de pocos puntos porcentuales por época | Igual bit a bit | @tab:observador |
 
 Nota: Elaboración propia a partir de las tablas citadas.

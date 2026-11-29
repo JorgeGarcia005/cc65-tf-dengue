@@ -1,33 +1,33 @@
 # evidencia: seguridad — Controles de seguridad desde fuera (cmd/seguridad)
-# fecha: 2026-11-28 20:33:04 -0500
+# fecha: 2026-11-28 23:25:03 -0500
 # máquina: deez (Linux x86_64)
-# commit: 2be7089 (feature/70-evidencias)
+# commit: 73a6b51 (feature/70-evidencias)
 
 -- go run ./cmd/seguridad (secreto y cuentas de deploy/.env; escribe reports/seguridad.json)
-2026/11/28 20:33:04 ✓ login correcto                         POST /api/v1/auth/login (admin y analista)       esperado 200 con token                obtenido 200 con token
-2026/11/28 20:33:04 ✓ sin token                              GET /api/v1/modelo                               esperado 401                          obtenido 401
-2026/11/28 20:33:04 ✓ token mal formado                      GET /api/v1/modelo (Bearer abc)                  esperado 401                          obtenido 401
-2026/11/28 20:33:04 ✓ firma alterada                         GET /api/v1/modelo (firma cambiada)              esperado 401                          obtenido 401
-2026/11/28 20:33:04 ✓ token vencido                          GET /api/v1/modelo (exp en el pasado)            esperado 401                          obtenido 401
-2026/11/28 20:33:04 ✓ token de otro secreto                  GET /api/v1/modelo (firmado con otra clave)      esperado 401                          obtenido 401
-2026/11/28 20:33:04 ✓ analista con token válido              GET /api/v1/modelo (analista)                    esperado 200                          obtenido 200
-2026/11/28 20:33:04 ✓ rol ajeno: clúster                     GET /api/v1/cluster (analista)                   esperado 403                          obtenido 403
-2026/11/28 20:33:04 ✓ rol ajeno: entrenamientos              POST /api/v1/entrenamientos (analista)           esperado 403                          obtenido 403
-2026/11/28 20:33:04 ✓ rol ajeno: ticket WS                   POST /api/v1/ws/ticket (analista)                esperado 403                          obtenido 403
-2026/11/28 20:33:04 ✓ admin en el clúster                    GET /api/v1/cluster (admin)                      esperado 200                          obtenido 200
-2026/11/28 20:33:04 ✓ CORS: origen de la SPA                 OPTIONS /api/v1/predicciones (Origin SPA)        esperado Allow-Origin = http://localhost:8081 obtenido Allow-Origin = http://localhost:8081
-2026/11/28 20:33:04 ✓ CORS: origen ajeno                     OPTIONS /api/v1/predicciones (Origin ajeno)      esperado sin Allow-Origin             obtenido Allow-Origin = (ninguna)
-2026/11/28 20:33:04 ✓ cabecera nosniff                       GET /api/v1/modelo                               esperado X-Content-Type-Options: nosniff obtenido X-Content-Type-Options: nosniff
-2026/11/28 20:33:04 ✓ login sin caché                        POST /api/v1/auth/login                          esperado Cache-Control: no-store      obtenido Cache-Control: no-store
-2026/11/28 20:33:04 ✓ CSP de la SPA                          GET http://localhost:8081/                       esperado 200 con default-src 'self', sin unsafe-* obtenido 200, default-src 'self'; script-src 'self'; style-src 'self'; …
-2026/11/28 20:33:04 ✓ WS sin ticket                          GET /api/v1/ws (Origin SPA)                      esperado 401                          obtenido 401
-2026/11/28 20:33:04 ✓ WS de un origen ajeno                  GET /api/v1/ws?ticket=… (Origin ajeno)           esperado 403                          obtenido 403
-2026/11/28 20:33:04 ✓ WS con ticket válido                   GET /api/v1/ws?ticket=… (Origin SPA)             esperado 101                          obtenido 101
-2026/11/28 20:33:04 ✓ WS: ticket reutilizado                 el mismo ticket por segunda vez                  esperado 401                          obtenido 401
-2026/11/28 20:33:04 ✓ cuerpo demasiado grande                POST /api/v1/predicciones de 70 KB               esperado 413                          obtenido 413
-2026/11/28 20:33:04 ✓ login fallido genérico                 clave errada y correo inexistente                esperado 401 y el mismo cuerpo        obtenido 401 y 401, cuerpos iguales
-2026/11/28 20:33:05 ✓ límite de intentos                     logins fallidos seguidos desde la misma IP       esperado 429 con Retry-After          obtenido 429 tras 6 intentos, Retry-After 60
-2026/11/28 20:33:05   esperando 1m0s a que se libere el límite de intentos…
-2026/11/28 20:34:05 ✓ login tras la ventana                  POST /api/v1/auth/login (admin) al vencer Retry-After esperado 200                          obtenido 200
+2026/11/28 23:25:04 ✓ login correcto                         POST /api/v1/auth/login (admin y analista)       esperado 200 con token                obtenido 200 con token
+2026/11/28 23:25:04 ✓ sin token                              GET /api/v1/modelo                               esperado 401                          obtenido 401
+2026/11/28 23:25:04 ✓ token mal formado                      GET /api/v1/modelo (Bearer abc)                  esperado 401                          obtenido 401
+2026/11/28 23:25:04 ✓ firma alterada                         GET /api/v1/modelo (firma cambiada)              esperado 401                          obtenido 401
+2026/11/28 23:25:04 ✓ token vencido                          GET /api/v1/modelo (exp en el pasado)            esperado 401                          obtenido 401
+2026/11/28 23:25:04 ✓ token de otro secreto                  GET /api/v1/modelo (firmado con otra clave)      esperado 401                          obtenido 401
+2026/11/28 23:25:04 ✓ analista con token válido              GET /api/v1/modelo (analista)                    esperado 200                          obtenido 200
+2026/11/28 23:25:04 ✓ rol ajeno: clúster                     GET /api/v1/cluster (analista)                   esperado 403                          obtenido 403
+2026/11/28 23:25:04 ✓ rol ajeno: entrenamientos              POST /api/v1/entrenamientos (analista)           esperado 403                          obtenido 403
+2026/11/28 23:25:04 ✓ rol ajeno: ticket WS                   POST /api/v1/ws/ticket (analista)                esperado 403                          obtenido 403
+2026/11/28 23:25:04 ✓ admin en el clúster                    GET /api/v1/cluster (admin)                      esperado 200                          obtenido 200
+2026/11/28 23:25:04 ✓ CORS: origen de la SPA                 OPTIONS /api/v1/predicciones (Origin SPA)        esperado Allow-Origin = http://localhost:8081 obtenido Allow-Origin = http://localhost:8081
+2026/11/28 23:25:04 ✓ CORS: origen ajeno                     OPTIONS /api/v1/predicciones (Origin ajeno)      esperado sin Allow-Origin             obtenido Allow-Origin = (ninguna)
+2026/11/28 23:25:04 ✓ cabecera nosniff                       GET /api/v1/modelo                               esperado X-Content-Type-Options: nosniff obtenido X-Content-Type-Options: nosniff
+2026/11/28 23:25:04 ✓ login sin caché                        POST /api/v1/auth/login                          esperado Cache-Control: no-store      obtenido Cache-Control: no-store
+2026/11/28 23:25:04 ✓ CSP de la SPA                          GET http://localhost:8081/                       esperado 200 con default-src 'self', sin unsafe-* obtenido 200, default-src 'self'; script-src 'self'; style-src 'self'; …
+2026/11/28 23:25:04 ✓ WS sin ticket                          GET /api/v1/ws (Origin SPA)                      esperado 401                          obtenido 401
+2026/11/28 23:25:04 ✓ WS de un origen ajeno                  GET /api/v1/ws?ticket=… (Origin ajeno)           esperado 403                          obtenido 403
+2026/11/28 23:25:04 ✓ WS con ticket válido                   GET /api/v1/ws?ticket=… (Origin SPA)             esperado 101                          obtenido 101
+2026/11/28 23:25:04 ✓ WS: ticket reutilizado                 el mismo ticket por segunda vez                  esperado 401                          obtenido 401
+2026/11/28 23:25:04 ✓ cuerpo demasiado grande                POST /api/v1/predicciones de 70 KB               esperado 413                          obtenido 413
+2026/11/28 23:25:04 ✓ login fallido genérico                 clave errada y correo inexistente                esperado 401 y el mismo cuerpo        obtenido 401 y 401, cuerpos iguales
+2026/11/28 23:25:04 ✓ límite de intentos                     logins fallidos seguidos desde la misma IP       esperado 429 con Retry-After          obtenido 429 tras 6 intentos, Retry-After 60
+2026/11/28 23:25:04   esperando 1m0s a que se libere el límite de intentos…
+2026/11/28 23:26:04 ✓ login tras la ventana                  POST /api/v1/auth/login (admin) al vencer Retry-After esperado 200                          obtenido 200
 escrito reports/seguridad.json: 24 casos, todos_ok=true
 # resultado: OK

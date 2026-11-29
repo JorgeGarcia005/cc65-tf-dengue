@@ -21,8 +21,8 @@ Tabla: Latencia de POST /api/v1/predicciones con JWT, medida en el cliente {#tab
 
 | Corrida | Peticiones | Errores | HIT / MISS | Peticiones por segundo | p50 (ms) | p95 (ms) | p99 (ms) | Máx. (ms) | p95 < 100 ms |
 |---|---:|---:|---|---:|---:|---:|---:|---:|:---:|
-| Caché fría (consultas distintas) | 2 000 | 0 | 0 / 2 000 | 6 734 | 2,16 | 4,09 | 5,20 | 7,34 | sí |
-| Caché caliente (en Redis) | 2 000 | 0 | 2 000 / 0 | 8 076 | 1,74 | 3,60 | 4,61 | 8,00 | sí |
+| Caché fría (consultas distintas) | 2 000 | 0 | 0 / 2 000 | 14 702 | 1,00 | 1,62 | 2,07 | 2,70 | sí |
+| Caché caliente (en Redis) | 2 000 | 0 | 2 000 / 0 | 15 533 | 0,90 | 1,71 | 2,03 | 2,58 | sí |
 
 Nota: `go run ./cmd/benchapi -exigir-p95 100ms` con 16 clientes concurrentes contra el sistema en Docker Compose (linux/amd64), con un JWT del analista en cada petición; modelo `8caf13037075`. La latencia va desde que el cliente envía la petición hasta que lee la respuesta completa. Fuente: `reports/bench_api_deez_jwt.json`.
 <!-- /generado -->

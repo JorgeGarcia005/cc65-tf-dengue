@@ -1,7 +1,7 @@
 # evidencia: contratos — Peticiones y respuestas reales de la API
-# fecha: 2026-11-28 20:34:47 -0500
+# fecha: 2026-11-28 23:26:32 -0500
 # máquina: deez (Linux x86_64)
-# commit: 2be7089 (feature/70-evidencias)
+# commit: 73a6b51 (feature/70-evidencias)
 
 -- 1. Inicio de sesión del analista
 >>> POST /api/v1/auth/login
@@ -12,32 +12,32 @@ Content-Type: application/json
 Cache-Control: no-store
 Content-Type: application/json; charset=utf-8
 
-{"token":"<token omitido>","correo":"analista@vigia.pe","rol":"analista","expira":1795919687}
+{"token":"<token omitido>","correo":"analista@vigia.pe","rol":"analista","expira":1795929993}
 
 -- 2. Predicción de un caso: la primera vez se calcula (MISS); repetida, sale de Redis (HIT)
 >>> POST /api/v1/predicciones
 Authorization: Bearer <JWT del analista>
 Content-Type: application/json
 
-{"departamento":"LORETO","ano":2025,"semana":18,"edad":77,"tipo_edad":"A","sexo":"F"}
+{"departamento":"LORETO","ano":2025,"semana":3,"edad":79,"tipo_edad":"A","sexo":"F"}
 <<< HTTP/1.1 200 OK
 Cache-Control: no-store
 Content-Type: application/json; charset=utf-8
 X-Cache: MISS
 
-{"riesgo":0.21116031098483976,"probabilidad_ponderada":0.6510803263944269,"clase":1,"etiqueta":"con signos de alarma o grave","umbral":0.5,"departamento_modelo":"LORETO","version_modelo":"8caf13037075","logit":0.6237912897129264,"sesgo":0.0022000802479075626,"contribuciones":[{"variable":"edad_z","valor":2.4066890426079155,"peso":0.01673636669541834,"aporte":0.04027923033893137},{"variable":"etapa_nino_0_11","valor":0,"peso":0.0873016163401996,"aporte":0},{"variable":"etapa_adolescente_12_17","valor":0,"peso":0.04827658651621471,"aporte":0},{"variable":"etapa_joven_18_29","valor":0,"peso":-0.007129873905664281,"aporte":0},{"variable":"etapa_adulto_30_59","valor":0,"peso":-0.13972512806617804,"aporte":0},{"variable":"etapa_adulto_mayor_60_mas","valor":1,"peso":0.010253811063253673,"aporte":0.010253811063253673},{"variable":"sexo_m","valor":0,"peso":-0.1699767208132804,"aporte":0},{"variable":"semana_sin","valor":0.88545602565321,"peso":-0.07560003994897718,"aporte":-0.06694051091244524},{"variable":"semana_cos","valor":-0.4647231720437685,"peso":-0.06487155238499304,"aporte":0.03014731359975746},{"variable":"ano_z","valor":1.0254315186924894,"peso":-0.031123173455655625,"aporte":-0.03191468302316272},{"variable":"depto_amazonas","valor":0,"peso":-0.08662536687245606,"aporte":0},{"variable":"depto_ancash","valor":0,"peso":-0.3096220912927799,"aporte":0},{"variable":"depto_ayacuch… (2855 caracteres en total)
+{"riesgo":0.20416066550592976,"probabilidad_ponderada":0.6413542284605007,"clase":1,"etiqueta":"con signos de alarma o grave","umbral":0.5,"departamento_modelo":"LORETO","version_modelo":"8caf13037075","logit":0.5812467302193485,"sesgo":0.0022000802479075626,"contribuciones":[{"variable":"edad_z","valor":2.5107152018041474,"peso":0.01673636669541834,"aporte":0.04202025028515547},{"variable":"etapa_nino_0_11","valor":0,"peso":0.0873016163401996,"aporte":0},{"variable":"etapa_adolescente_12_17","valor":0,"peso":0.04827658651621471,"aporte":0},{"variable":"etapa_joven_18_29","valor":0,"peso":-0.007129873905664281,"aporte":0},{"variable":"etapa_adulto_30_59","valor":0,"peso":-0.13972512806617804,"aporte":0},{"variable":"etapa_adulto_mayor_60_mas","valor":1,"peso":0.010253811063253673,"aporte":0.010253811063253673},{"variable":"sexo_m","valor":0,"peso":-0.1699767208132804,"aporte":0},{"variable":"semana_sin","valor":0.23931566428755774,"peso":-0.07560003994897718,"aporte":-0.018092273780555376},{"variable":"semana_cos","valor":0.970941817426052,"peso":-0.06487155238499304,"aporte":-0.06298650297193448},{"variable":"ano_z","valor":1.0254315186924894,"peso":-0.031123173455655625,"aporte":-0.03191468302316272},{"variable":"depto_amazonas","valor":0,"peso":-0.08662536687245606,"aporte":0},{"variable":"depto_ancash","valor":0,"peso":-0.3096220912927799,"aporte":0},{"variable":"depto_ayac… (2858 caracteres en total)
 
 >>> POST /api/v1/predicciones
 Authorization: Bearer <JWT del analista>
 Content-Type: application/json
 
-{"departamento":"LORETO","ano":2025,"semana":18,"edad":77,"tipo_edad":"A","sexo":"F"}
+{"departamento":"LORETO","ano":2025,"semana":3,"edad":79,"tipo_edad":"A","sexo":"F"}
 <<< HTTP/1.1 200 OK
 Cache-Control: no-store
 Content-Type: application/json; charset=utf-8
 X-Cache: HIT
 
-{"riesgo":0.21116031098483976,"probabilidad_ponderada":0.6510803263944269,"clase":1,"etiqueta":"con signos de alarma o grave","umbral":0.5,"departamento_modelo":"LORETO","version_modelo":"8caf13037075","logit":0.6237912897129264,"sesgo":0.0022000802479075626,"contribuciones":[{"variable":"edad_z","v… (2855 caracteres en total)
+{"riesgo":0.20416066550592976,"probabilidad_ponderada":0.6413542284605007,"clase":1,"etiqueta":"con signos de alarma o grave","umbral":0.5,"departamento_modelo":"LORETO","version_modelo":"8caf13037075","logit":0.5812467302193485,"sesgo":0.0022000802479075626,"contribuciones":[{"variable":"edad_z","v… (2858 caracteres en total)
 
 -- 3. Consulta inválida: falta la edad
 >>> POST /api/v1/predicciones
@@ -58,7 +58,7 @@ Authorization: Bearer <JWT del analista>
 Cache-Control: no-store
 Content-Type: application/json; charset=utf-8
 
-{"ajuste_prior":1.9417367947247934,"ano_min":2011,"departamentos":["AMAZONAS","ANCASH","AYACUCHO","CAJAMARCA","CALLAO","CUSCO","HUANUCO","ICA","JUNIN","LA LIBERTAD","LAMBAYEQUE","LIMA","LORETO","MADRE DE DIOS","PASCO","PIURA","PUNO","SAN MARTIN","TUMBES","UCAYALI","OTROS"],"generado":"2026-11-29T01:34:38Z","sesgo":0.0022000802479075626,"umbral":0.5,"variables":[{"nombre":"edad_z","peso":0.01673636669541834},{"nombre":"etapa_nino_0_11","peso":0.0873016163401996},{"nombre":"etapa_adolescente_12_17","peso":0.04827658651621471},{"nombre":"etapa_joven_18_29","peso":-0.007129873905664281},{"nombre":"etapa_adulto_30_59","peso":-0.13972512806617804},{"nombre":"etapa_adulto_mayor_60_mas","peso":0.010… (2077 caracteres en total)
+{"ajuste_prior":1.9417367947247934,"ano_min":2011,"departamentos":["AMAZONAS","ANCASH","AYACUCHO","CAJAMARCA","CALLAO","CUSCO","HUANUCO","ICA","JUNIN","LA LIBERTAD","LAMBAYEQUE","LIMA","LORETO","MADRE DE DIOS","PASCO","PIURA","PUNO","SAN MARTIN","TUMBES","UCAYALI","OTROS"],"generado":"2026-11-29T04:26:31Z","sesgo":0.0022000802479075626,"umbral":0.5,"variables":[{"nombre":"edad_z","peso":0.01673636669541834},{"nombre":"etapa_nino_0_11","peso":0.0873016163401996},{"nombre":"etapa_adolescente_12_17","peso":0.04827658651621471},{"nombre":"etapa_joven_18_29","peso":-0.007129873905664281},{"nombre":"etapa_adulto_30_59","peso":-0.13972512806617804},{"nombre":"etapa_adulto_mayor_60_mas","peso":0.010… (2077 caracteres en total)
 
 >>> GET /api/v1/riesgo
 Authorization: Bearer <JWT del analista>
@@ -98,7 +98,7 @@ Authorization: Bearer <JWT del admin>
 Cache-Control: no-store
 Content-Type: application/json; charset=utf-8
 
-{"epocas":2400,"perdida":0.6700654760947148,"nodos":[{"nombre":"998f4222d242","remoto":"172.19.0.6:44266","workers":16,"sano":false,"carga":0,"motivo":"conexión perdida: protocolo: al recibir (plazo 0s): read tcp 172.19.0.4:9000-\u003e172.19.0.6:44266: use of closed network connection","metricas":{"epoca":656,"shards":2,"calculo_ms":9.072,"latencia_ms":10.469,"red_ms":1.397,"uso_cpu":0.5267443783068783}},{"nombre":"1f2904bd02a9","remoto":"172.19.0.5:52176","workers":16,"sano":false,"carga":0,"motivo":"error de envío: protocolo: al enviar epoca (plazo 5s): write tcp 172.19.0.4:9000-\u003e172.19.0.5:52176: use of closed network connection","metricas":{"epoca":63,"shards":1,"calculo_ms":6.501,"latencia_ms":7.438,"red_ms":0.937,"uso_cpu":0.3097408091062913}},{"nombre":"a35d4cb7551f","remoto":"172.19.0.7:59688","workers":16,"sano":false,"carga":0,"motivo":"conexión perdida: protocolo: al reci… (2201 caracteres en total)
+{"epocas":1200,"perdida":0.6700654760947148,"nodos":[{"nombre":"b97c58143b1c","remoto":"172.19.0.7:33280","workers":16,"sano":true,"carga":2,"metricas":{"epoca":1200,"shards":2,"calculo_ms":7.878,"latencia_ms":9.108,"red_ms":1.23,"uso_cpu":0.5135186595582635}},{"nombre":"4cc2fc5e767a","remoto":"172.19.0.6:40046","workers":16,"sano":false,"carga":0,"motivo":"error de envío: protocolo: al enviar epoca (plazo 5s): write tcp 172.19.0.4:9000-\u003e172.19.0.6:40046: use of closed network connection","metricas":{"epoca":669,"shards":1,"calculo_ms":6.875,"latencia_ms":8.197,"red_ms":1.322,"uso_cpu":0.28957272727272726}},{"nombre":"b2ea69f329fa","remoto":"172.19.0.5:55124","workers":16,"sano":true,"carga":1,"metricas":{"epoca":1200,"shards":1,"calculo_ms":4.943,"latencia_ms":6.191,"red_ms":1.248,"uso_cpu":0.40032621889540765}},{"nombre":"4cc2fc5e767a","remoto":"172.19.0.6:51484","workers":16,"san… (1132 caracteres en total)
 
 -- 6. Ticket de un uso para el WebSocket (solo admin)
 >>> POST /api/v1/ws/ticket
@@ -107,6 +107,6 @@ Authorization: Bearer <JWT del admin>
 Cache-Control: no-store
 Content-Type: application/json; charset=utf-8
 
-{"ticket":"<ticket omitido>","expira":1795916118}
+{"ticket":"<ticket omitido>","expira":1795926423}
 
 # resultado: OK

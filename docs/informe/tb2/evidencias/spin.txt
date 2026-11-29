@@ -1,7 +1,7 @@
 # evidencia: spin — Verificación del protocolo con Spin
-# fecha: 2026-11-28 02:14:18 -0500
+# fecha: 2026-11-28 23:22:28 -0500
 # máquina: deez (Linux x86_64)
-# commit: 32ee6a1 (feature/70-evidencias)
+# commit: 73a6b51 (feature/70-evidencias)
 
 corrida                                          chequeo         estados errores esperado
 modelo N=3 (canal de capacidad N)                seguridad      17949492       0 0

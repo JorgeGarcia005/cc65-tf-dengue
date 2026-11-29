@@ -347,7 +347,7 @@ Tabla: Controles de seguridad probados desde fuera contra el sistema en ejecuci�
 | 23 | límite de intentos | logins fallidos seguidos desde la misma IP | 429 con Retry-After | 429 tras 6 intentos, Retry-After 60 | sí |
 | 24 | login tras la ventana | POST /api/v1/auth/login (admin) al vencer Retry-After | 200 | 200 | sí |
 
-Nota: `go run ./cmd/seguridad` contra la API en `http://localhost:8080`, con la SPA en `http://localhost:8081` como origen permitido; generado el 2026-11-28T20:34:05-05:00. Todos los casos cumplen: sí. Fuente: `reports/seguridad.json`.
+Nota: `go run ./cmd/seguridad` contra la API en `http://localhost:8080`, con la SPA en `http://localhost:8081` como origen permitido; generado el 2026-11-28T23:26:04-05:00. Todos los casos cumplen: sí. Fuente: `reports/seguridad.json`.
 <!-- /generado -->
 
 <!-- evidencia: evidencias/seguridad.txt -->
