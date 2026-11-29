@@ -200,7 +200,7 @@ func (d *documento) bloques(lineas []string, base string) {
 			if m[1] == "" {
 				d.Convertir(ruta)
 			} else if c, err := os.ReadFile(filepath.Join(d.dir, ruta)); err == nil {
-				d.codigo(lineasDe([]byte(strings.TrimRight(string(c), "\r\n"))))
+				d.codigo(lineasDe([]byte(limpiarEvidencia(strings.TrimRight(string(c), "\r\n")))))
 			} else {
 				d.aviso("no se pudo incluir %s: %v", ruta, err)
 			}
@@ -220,7 +220,7 @@ func (d *documento) bloques(lineas []string, base string) {
 		case reEvidencia.MatchString(t):
 			ruta := filepath.Join(base, reEvidencia.FindStringSubmatch(t)[1])
 			if c, err := os.ReadFile(filepath.Join(d.dir, ruta)); err == nil {
-				d.codigo(lineasDe([]byte(strings.TrimRight(string(c), "\r\n"))))
+				d.codigo(lineasDe([]byte(limpiarEvidencia(strings.TrimRight(string(c), "\r\n")))))
 			} else {
 				d.pendientes = append(d.pendientes, filepath.ToSlash(ruta))
 				d.parrafo("[Pendiente: evidencia "+filepath.ToSlash(ruta)+"]", `<w:jc w:val="center"/>`, estilo{Fuente: fuenteTexto, Color: "808080", Tam: 20})
@@ -865,4 +865,31 @@ func (d *documento) hipervinculo(s, url string, e estilo) string {
 
 func escapar(s string) string {
 	return strings.NewReplacer("&", "&amp;", "<", "&lt;", ">", "&gt;", `"`, "&quot;").Replace(s)
+}
+
+// Secuencias de terminal que imprimen vitest, Playwright o Docker Compose:
+// OSC (títulos y enlaces, terminadas en BEL o ESC \), CSI (colores, cursor,
+// borrado de línea) y escapes de dos caracteres.
+var (
+	reOSC     = regexp.MustCompile("\x1b\\][^\x07\x1b]*(?:\x07|\x1b\\\\)")
+	reCSI     = regexp.MustCompile("\x1b\\[[0-?]*[ -/]*[@-~]")
+	reEsc2    = regexp.MustCompile("\x1b[@-Z\\\\-_]")
+	controles = strings.NewReplacer("\r", "", "\x7f", "")
+)
+
+// limpiarEvidencia quita de una evidencia de consola las secuencias ANSI y los
+// caracteres de control, salvo el tabulador y el salto de línea (#70): XML 1.0
+// no admite U+0000–U+001F fuera de \t, \n y \r, y un solo ESC hace que Word
+// rechace el document.xml. El texto visible queda igual.
+func limpiarEvidencia(s string) string {
+	s = reOSC.ReplaceAllString(s, "")
+	s = reCSI.ReplaceAllString(s, "")
+	s = reEsc2.ReplaceAllString(s, "")
+	s = controles.Replace(s)
+	return strings.Map(func(r rune) rune {
+		if r < 0x20 && r != '\t' && r != '\n' {
+			return -1
+		}
+		return r
+	}, s)
 }
