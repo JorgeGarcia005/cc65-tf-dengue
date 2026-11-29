@@ -95,6 +95,6 @@ Tabla: Responsabilidades de cada integrante {#tab:participacion}
 | Integrante | Responsabilidades principales |
 |---|---|
 | Jorge Rolando García Roca | Coordinación del proyecto y de los agentes; revisión y aprobación de los Pull Requests; arquitectura, clúster, API y SPA; informe |
-| José Javier Villanueva Aramburú | Protocolo coordinador–nodos verificado con Spin; benchmark de speedup con el gold real y revalidación bit a bit en su máquina; API REST con OpenAPI, y MongoDB y Redis; vistas de evaluación y del panel de administración en vivo de la SPA; mediciones, evidencias, pruebas de punta a punta y capturas en la máquina de referencia; armado y revisión del documento final del informe |
+| José Javier Villanueva Aramburú | Protocolo y Spin; API, MongoDB y Redis; vistas de evaluación y administración de la SPA; mediciones, evidencias y pruebas de punta a punta; informe final |
 
 Nota: Elaboración propia. Los commits de cada integrante se ven en la evidencia de la sección 19.1; el reporte de participación se entrega en un archivo aparte (Anexo F).
