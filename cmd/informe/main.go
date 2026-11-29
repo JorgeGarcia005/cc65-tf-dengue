@@ -539,8 +539,23 @@ type datosTB2 struct {
 	GradGold benchGrad
 }
 
+// sintesisDeReferencia recalcula la síntesis con los benchmarks de maquinaPC4,
+// los mismos que dibujan las figuras de speedup del TB2 (#70, O1): sin esto,
+// la tabla de objetivos tomaba el máximo de todas las máquinas y no coincidía
+// con la figura. El speedup del CI, la equivalencia bit a bit y los
+// benchmarks completos (que ve el resto de secciones) siguen siendo globales.
+func sintesisDeReferencia(s sintesis) sintesis {
+	l, m := s.L, s.M
+	l.Bench = deMaquina(s.L.Bench, func(b benchLoader) string { return b.Archivo })
+	m.Bench = deMaquina(s.M.Bench, func(b benchGrad) string { return b.Archivo })
+	r := calcularSintesis(s.P, l, m)
+	r.L, r.M = s.L, s.M
+	r.TodoBitABit, r.CIGrad = s.TodoBitABit, s.CIGrad
+	return r
+}
+
 func nuevoDatosTB2(s sintesis) datosTB2 {
-	d := datosTB2{sintesisPC4: cargarPC4(s), R: map[string]any{},
+	d := datosTB2{sintesisPC4: cargarPC4(sintesisDeReferencia(s)), R: map[string]any{},
 		LoaderRef: deMaquina(s.L.Bench, func(b benchLoader) string { return b.Archivo })[0],
 		GradRef:   deMaquina(s.M.Bench, func(b benchGrad) string { return b.Archivo })[0]}
 	for _, b := range deMaquina(s.M.Bench, func(b benchGrad) string { return b.Archivo }) {
