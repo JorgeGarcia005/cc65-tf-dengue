@@ -1,0 +1,64 @@
+# evidencia: informe — Informe final: cmd/informe y cmd/word -final
+# fecha: 2026-11-29 00:12:57 -0500
+# máquina: deez (Linux x86_64)
+# commit: 16b775c (feature/70-evidencias)
+
+== Ramas, etiquetas, Pull Requests y commits por autor
+-- ramas principales y de entrega en origin
+origin/develop
+origin/integracion/tb2
+origin/main
+-- cantidad de ramas por tipo en origin (feature/, fix/, release/, revision/)
+feature/  2
+fix/      0
+release/  0
+revision/ 47
+-- etiquetas de entrega
+pc3  2026-11-07  Merge pull request #21 from JorgeGarcia005/release/pc3
+pc4  2026-11-21  PC4 — Entregable 2
+-- Pull Requests integrados en integracion/tb2 (TB2): por squash hasta el #85, con merge commit desde el #86
+2be7089 2026-11-28 Merge pull request #110 from JorgeGarcia005/fix/109-revision-pr106
+3f1dbc7 2026-11-28 Merge pull request #108 from JorgeGarcia005/feature/107-informe-tb2-bloque5
+0183dc3 2026-11-28 Merge pull request #106 from JorgeGarcia005/feature/105-informe-tb2-bloque4
+0861d11 2026-11-28 Merge pull request #104 from JorgeGarcia005/feature/103-informe-tb2-bloque3
+6b6537d 2026-11-28 Merge pull request #102 from JorgeGarcia005/feature/101-e2e-seguridad
+32ee6a1 2026-11-27 Merge pull request #100 from JorgeGarcia005/feature/99-guia-jose-70
+6c13675 2026-11-27 Merge pull request #98 from JorgeGarcia005/feature/97-informe-tb2-bloque2
+3b493c8 2026-11-27 Merge pull request #96 from JorgeGarcia005/feature/95-informe-tb2-base
+fbe31bf 2026-11-27 Merge pull request #94 from JorgeGarcia005/feature/93-despliegue
+5562200 2026-11-27 Merge pull request #92 from JorgeGarcia005/feature/91-metricas-cluster
+063ce7f 2026-11-27 Merge pull request #90 from JorgeGarcia005/fix/89-auditoria
+d3a9209 2026-11-27 Merge pull request #88 from JorgeGarcia005/fix/ws-test-intermitente
+a435072 2026-11-27 Merge pull request #87 from JorgeGarcia005/feature/69-admin-vivo
+ac9f717 2026-11-27 Merge pull request #86 from JorgeGarcia005/feature/68-evaluacion
+c6b75ab 2026-11-22 feat(web): inicio con la respuesta a la pregunta y predicción con contribuciones (#67) (#85)
+00e1400 2026-11-22 feat(api): WebSocket con ticket, Origin y modo demo con corte de nodo (#65) (#84)
+99d25d6 2026-11-22 feat(api): autorización por rol, CORS, cabeceras y p95 con JWT (#61) (#83)
+4e1842c 2026-11-22 feat(web): mapa de riesgo por departamento, semana y grupo de edad (#66) (#82)
+90ff10d 2026-11-21 feat(cluster): observador de eventos, grabador .jsonl y sobrecosto medido (#64) (#81)
+45f2b8e 2026-11-21 feat(api): usuarios, login con JWT y límite de intentos (#60) (#80)
+0f9c0f5 2026-11-21 feat(web): base del SPA Vigía, cmd/web e imagen web (#62) (#79)
+63ccea4 2026-11-21 feat(ws): WebSocket RFC 6455 con stdlib y hub no bloqueante (#63) (#78)
+b11185b 2026-11-21 feat(evaluacion): ROC, calibración y riesgo cruzado → reports/evaluacion.json (#59) (#77)
+7e83da1 2026-11-21 feat(auth): JWT HS256, PBKDF2 y middleware de roles con stdlib (#58) (#76)
+f9c59dd 2026-11-21 docs(adr): ADR-0007 seguridad (JWT, roles, CORS) y WebSocket stdlib (#57) (#75)
+b405959 2026-11-21 chore(ci): integra la TB2 en integracion/tb2 sin tocar la entrega PC4 (#74)
+-- Pull Requests integrados hasta la PC4 (develop; squash y merge commits)
+23
+-- commits por autor en todas las ramas (sin correos)
+   171	Jorge Rolando García Roca
+    91	José Javier Villanueva Aramburú
+    65	Claude (agente implementador)
+    55	JorgeGarcia005
+     3	dependabot[bot]
+== OK → docs/informe/tb2/evidencias/gestion.txt
+-- go run ./cmd/informe (cifras, figuras y fragmentos desde reports/)
+-- el informe coincide con el repositorio y no tiene referencias rotas
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/informe	0.163s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/word	0.722s
+-- go run ./cmd/word -final (falla si falta una captura o una evidencia)
+2026/11/29 00:12:59 escrito entregables/1ACC0065_TB2_202610_Informe_U202311894.docx (2789 KB, 23 secciones)
+2026/11/29 00:12:59 escrito entregables/1ACC0065_TB2_202610_Informe_U202211490.docx (2789 KB, 23 secciones)
+-rw-r--r-- 1 master master 2856807 Nov 29 00:12 entregables/1ACC0065_TB2_202610_Informe_U202211490.docx
+-rw-r--r-- 1 master master 2856807 Nov 29 00:12 entregables/1ACC0065_TB2_202610_Informe_U202311894.docx
+# resultado: OK

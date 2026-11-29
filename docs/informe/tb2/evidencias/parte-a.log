@@ -1,0 +1,134 @@
+ Image cc65-tf-datos Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 518B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile.datos
+#2 transferring dockerfile: 1.45kB done
+#2 DONE 0.0s
+
+#3 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#3 ...
+
+#4 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 resolve image config for docker-image://docker.io/docker/dockerfile:1
+#3 DONE 1.0s
+
+#5 docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#5 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#5 CACHED
+
+#6 [internal] load metadata for docker.io/library/golang:1.24-bookworm
+#6 ...
+
+#7 [auth] library/golang:pull token for registry-1.docker.io
+#7 DONE 0.0s
+
+#8 [internal] load metadata for gcr.io/distroless/static-debian12:nonroot
+#8 ...
+
+#6 [internal] load metadata for docker.io/library/golang:1.24-bookworm
+#6 DONE 0.6s
+
+#8 [internal] load metadata for gcr.io/distroless/static-debian12:nonroot
+#8 DONE 1.3s
+
+#9 [internal] load .dockerignore
+#9 transferring context: 246B done
+#9 DONE 0.0s
+
+#10 [internal] load build context
+#10 DONE 0.0s
+
+#11 [construccion 1/8] FROM docker.io/library/golang:1.24-bookworm@sha256:1a6d4452c65dea36aac2e2d606b01b4a029ec90cc1ae53890540ce6173ea77ac
+#11 resolve docker.io/library/golang:1.24-bookworm@sha256:1a6d4452c65dea36aac2e2d606b01b4a029ec90cc1ae53890540ce6173ea77ac 0.0s done
+#11 DONE 0.0s
+
+#12 [stage-1 1/3] FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+#12 resolve gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab 0.0s done
+#12 DONE 0.0s
+
+#10 [internal] load build context
+#10 transferring context: 993.44kB 0.0s done
+#10 DONE 0.1s
+
+#13 [construccion 2/8] WORKDIR /src
+#13 CACHED
+
+#14 [construccion 3/8] COPY go.mod go.su[m] ./
+#14 DONE 0.1s
+
+#15 [construccion 4/8] RUN go mod download
+#15 DONE 13.4s
+
+#16 [construccion 5/8] COPY cmd ./cmd
+#16 DONE 0.1s
+
+#17 [construccion 6/8] COPY internal ./internal
+#17 DONE 0.1s
+
+#18 [construccion 7/8] COPY docs/api ./docs/api
+#18 DONE 0.1s
+
+#19 [construccion 8/8] RUN --mount=type=cache,target=/root/.cache/go-build     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/loader ./cmd/gold ./cmd/entrenar
+#19 DONE 0.9s
+
+#12 [stage-1 1/3] FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+#12 CACHED
+
+#20 [stage-1 2/3] COPY --from=construccion /out/ /usr/local/bin/
+#20 DONE 0.1s
+
+#21 [stage-1 3/3] WORKDIR /trabajo
+#21 DONE 0.1s
+
+#22 exporting to image
+#22 exporting layers
+#22 exporting layers 0.4s done
+#22 exporting manifest sha256:e98d02f1d9383bb502a4eb759474d2b4817bbbaba2a76d090adefb3a4da530f3 0.0s done
+#22 exporting config sha256:98190d9e843f68cfb92acd73051f69ada490c11827cc3a191d8a3c09c2926223 0.0s done
+#22 exporting attestation manifest sha256:97d040f50212a31d2af95575e9e67dfcef362452ea214134ccd0faff54a29d8d 0.0s done
+#22 exporting manifest list sha256:6478db7c68a2c8d2b62bdbf458b7f7c8eb7e7043a5dccf868d5cab248efd77d8 0.0s done
+#22 naming to docker.io/library/cc65-tf-datos:latest
+#22 naming to docker.io/library/cc65-tf-datos:latest done
+#22 unpacking to docker.io/library/cc65-tf-datos:latest 0.1s done
+#22 DONE 0.6s
+
+#23 resolving provenance for metadata file
+#23 DONE 0.0s
+ Image cc65-tf-datos Built 
+time="2026-11-28T01:53:21-05:00" level=warning msg="Found orphan containers (cc65-tf-web-1) for this project. If you removed or renamed this service in your compose file, you can run this command with the --remove-orphans flag to clean it up."
+ Container cc65-tf-loader-1 Creating 
+ Container cc65-tf-loader-1 Created 
+ Container cc65-tf-gold-1 Creating 
+ Container cc65-tf-gold-1 Created 
+ Container cc65-tf-entrenar-1 Creating 
+ Container cc65-tf-entrenar-1 Created 
+Attaching to entrenar-1
+ Container cc65-tf-loader-1 Starting 
+ Container cc65-tf-loader-1 Started 
+ Container cc65-tf-loader-1 Waiting 
+ Container cc65-tf-loader-1 Exited 
+ Container cc65-tf-gold-1 Starting 
+ Container cc65-tf-gold-1 Started 
+ Container cc65-tf-gold-1 Waiting 
+ Container cc65-tf-gold-1 Exited 
+ Container cc65-tf-entrenar-1 Starting 
+ Container cc65-tf-entrenar-1 Started 
+entrenar-1  | 2026/11/28 06:53:33 escrito reports/entrenamiento.json
+entrenar-1  | 2026/11/28 06:53:33 escrito data/gold/modelo.json
+entrenar-1  | train: 765297 filas · test: 190819 filas · 31 variables · pesos de clase +3.985 / −0.572
+entrenar-1  | entrenamiento: 600 épocas en 7.0 s (11.6 ms/época, 16 workers); pérdida 0.6931 → 0.6701
+entrenar-1  | test: AUC 0.6221 · recall 0.619 · precisión 0.170 · F1 0.266 · exactitud 0.571
+entrenar-1  | variables más influyentes:
+entrenar-1  |   depto_ayacucho               peso -0.909 · razón de odds 0.40
+entrenar-1  |   depto_cusco                  peso -0.763 · razón de odds 0.47
+entrenar-1  |   depto_madre_de_dios          peso +0.716 · razón de odds 2.05
+entrenar-1  |   depto_loreto                 peso +0.640 · razón de odds 1.90
+entrenar-1  |   depto_san_martin             peso +0.631 · razón de odds 1.88
+entrenar-1  |   depto_ucayali                peso +0.572 · razón de odds 1.77
+entrenar-1  |   depto_ica                    peso -0.385 · razón de odds 0.68
+entrenar-1  |   depto_lima                   peso -0.338 · razón de odds 0.71
+[Kentrenar-1 exited with code 0

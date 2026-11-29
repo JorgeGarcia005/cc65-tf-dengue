@@ -26,7 +26,10 @@ sudo apt-get update && sudo apt-get install -y git curl gcc spin make
 go version      # 1.24 o más
 node -v         # v22
 docker compose version
+cd web && sudo npx playwright install-deps chromium && cd ..   # bibliotecas de Chromium para el paso 14
 ```
+
+Sin esas bibliotecas el paso 14 falla con `error while loading shared libraries: libglib-2.0.so.0`.
 
 ## Paso 1. Preparar la rama y los archivos locales
 

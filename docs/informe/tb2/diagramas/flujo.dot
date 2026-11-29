@@ -4,23 +4,23 @@
 // (*Coordinador).GradienteErr.
 // Fuente de docs/informe/tb2/fig/flujo.svg: make figuras.
 digraph flujo {
-  graph [rankdir=TB, fontname="Liberation Serif", fontsize=11, nodesep=0.4, ranksep=0.32, splines=polyline, pad=0.1, newrank=true]
-  node  [shape=box, style=rounded, fontname="Liberation Serif", fontsize=10.5, penwidth=0.9, margin="0.12,0.05", height=0.36]
-  edge  [fontname="Liberation Serif", fontsize=9, penwidth=0.8, arrowsize=0.6, arrowhead=vee]
+  graph [style="rounded,filled", fillcolor="#3E6FA80D", color="#A9BBCF", fontcolor="#2D3B4E", rankdir=TB, fontname="Liberation Sans", fontsize=11, nodesep=0.4, ranksep=0.32, splines=polyline, pad=0.1, newrank=true]
+  node  [style="rounded,filled", fillcolor="#E8F0FB", color="#3E6FA8", fontcolor="#1F2A37", shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=10.5, penwidth=0.9, margin="0.12,0.05", height=0.36]
+  edge  [color="#5A6B7D", fontcolor="#3B4A5A", fontname="Liberation Sans", fontsize=10, penwidth=1.0, arrowsize=0.75, arrowhead=vee]
 
-  inicio [shape=circle, style=filled, fillcolor=black, label="", width=0.16, height=0.16, fixedsize=true]
-  fin    [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.12, height=0.12, fixedsize=true]
-  abort  [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.12, height=0.12, fixedsize=true]
+  inicio [shape=circle, style=filled, fillcolor="#243447", color="#243447", label="", width=0.16, height=0.16, fixedsize=true]
+  fin    [shape=doublecircle, style=filled, fillcolor="#243447", color="#243447", label="", width=0.12, height=0.12, fixedsize=true]
+  abort  [shape=doublecircle, style=filled, fillcolor="#243447", color="#243447", label="", width=0.12, height=0.12, fixedsize=true]
 
   subgraph cluster_bucle {
-    label="Bucle de entrenamiento (ml.EntrenarFalible)"; labeljust=l; fontsize=10; penwidth=0.7
+    label="Bucle de entrenamiento (ml.EntrenarFalible)"; labeljust=l; fontsize=11; penwidth=1.0
     w0    [label="w ← 0"]
     e1    [shape=diamond, label="", width=0.3, height=0.3, fixedsize=true]
     pedir [label="Pedir el gradiente de la época\nal coordinador"]
     act   [label="w ← w − η · g"]
   }
   subgraph cluster_epoca {
-    label="Una época en el coordinador ((*Coordinador).GradienteErr)"; labeljust=l; fontsize=10; penwidth=0.7
+    label="Una época en el coordinador ((*Coordinador).GradienteErr)"; labeljust=l; fontsize=11; penwidth=1.0
     pend   [label="Marcar los shards como pendientes"]
     cubrir [label="Cubrir: a cada shard pendiente sin dueño, elegir el nodo\nsano de menor carga y enviarle «asignacion» y «epoca»"]
     d1     [shape=diamond, label="", width=0.3, height=0.3, fixedsize=true]

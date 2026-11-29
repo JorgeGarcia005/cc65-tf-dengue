@@ -1,0 +1,20 @@
+# evidencia: spin — Verificación del protocolo con Spin
+# fecha: 2026-11-28 23:22:28 -0500
+# máquina: deez (Linux x86_64)
+# commit: 73a6b51 (feature/70-evidencias)
+
+corrida                                          chequeo         estados errores esperado
+modelo N=3 (canal de capacidad N)                seguridad      17949492       0 0
+modelo N=3 (canal de capacidad N)                termina        17814453       0 0
+modelo N=3, canal de capacidad 1                 seguridad      26025432       0 0
+modelo N=3, canal de capacidad 1                 termina        25707167       0 0
+modelo N=4, 1 época, sin sospechas              seguridad       4923889       0 0
+modelo N=4, 1 época, sin sospechas              termina         4920817       0 0
+mutante: envío bloqueante (capacidad 1)         seguridad        239247       1 >0
+mutante: reasigna solo el shard vencido          seguridad         36613       1 >0
+mutante: plazo global                            seguridad            70       1 >0
+mutante: primer nodo sano (N=4)                  seguridad          5269       1 >0
+spin: Spin Version 6.5.2 -- 6 December 2019
+escrito reports/spin.json
+RESULTADO: todo como se esperaba
+# resultado: OK

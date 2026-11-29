@@ -2,12 +2,12 @@
 // cmd/node/main.go y (*Nodo).Servir en internal/cluster/nodo.go.
 // Fuente de docs/informe/tb2/fig/nodo.svg: make figuras.
 digraph nodo {
-  graph [rankdir=TB, fontname="Liberation Serif", fontsize=11, nodesep=0.5, ranksep=0.42, splines=polyline, pad=0.1]
-  node  [shape=box, style=rounded, fontname="Liberation Serif", fontsize=10.5, penwidth=0.9, margin="0.14,0.06", height=0.4]
-  edge  [fontname="Liberation Serif", fontsize=9, penwidth=0.8, arrowsize=0.6, arrowhead=vee]
+  graph [style="rounded,filled", fillcolor="#3E6FA80D", color="#A9BBCF", fontcolor="#2D3B4E", rankdir=TB, fontname="Liberation Sans", fontsize=11, nodesep=0.5, ranksep=0.42, splines=polyline, pad=0.1]
+  node  [style="rounded,filled", fillcolor="#E8F0FB", color="#3E6FA8", fontcolor="#1F2A37", shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=10.5, penwidth=0.9, margin="0.14,0.06", height=0.4]
+  edge  [color="#5A6B7D", fontcolor="#3B4A5A", fontname="Liberation Sans", fontsize=10, penwidth=1.0, arrowsize=0.75, arrowhead=vee]
 
-  inicio [shape=circle, style=filled, fillcolor=black, label="", width=0.16, height=0.16, fixedsize=true]
-  fin    [shape=doublecircle, style=filled, fillcolor=black, label="", width=0.12, height=0.12, fixedsize=true]
+  inicio [shape=circle, style=filled, fillcolor="#243447", color="#243447", label="", width=0.16, height=0.16, fixedsize=true]
+  fin    [shape=doublecircle, style=filled, fillcolor="#243447", color="#243447", label="", width=0.12, height=0.12, fixedsize=true]
   conectando [label="Conectando\n(reintenta hasta -espera)"]
   registrado [label="Registrado\n(envió «registro»: nombre, versión, workers)"]
   cargando   [label="Cargando el shard\n(lee el archivo y verifica su huella)"]

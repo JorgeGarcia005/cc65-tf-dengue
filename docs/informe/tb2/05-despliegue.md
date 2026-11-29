@@ -8,15 +8,15 @@ El sistema usa tres imágenes propias, una por tipo de proceso, y las imágenes 
 
 Tabla: Imágenes del despliegue {#tab:imagenes}
 
-| Imagen | Archivo | Qué contiene | Servicios que la usan |
-|---|---|---|---|
-| `cc65-tf` | `deploy/Dockerfile` | `coordinator` y `node` | `coordinator`, `node` (N réplicas) |
-| `cc65-tf-datos` | `deploy/Dockerfile.datos` | `loader`, `gold` y `entrenar` (Parte A) | `loader`, `gold`, `entrenar` (perfil `datos`) |
-| `cc65-tf-web` | `deploy/Dockerfile.web` | `web` (servidor estático en Go) y el *build* de la SPA | `web` |
-| `mongo:7.0.14` | Oficial | MongoDB | `mongo` |
-| `redis:7.4.1` | Oficial | Redis | `redis` |
+| Imagen | Archivo | Qué contiene | Servicios que la usan | Tamaño |
+|---|---|---|---|---:|
+| `cc65-tf` | `deploy/Dockerfile` | `coordinator` y `node` | `coordinator`, `node` (N réplicas) | <!--v:.TamanoImagen "cc65-tf"-->25,2 MB<!--/v--> |
+| `cc65-tf-datos` | `deploy/Dockerfile.datos` | `loader`, `gold` y `entrenar` (Parte A) | `loader`, `gold`, `entrenar` (perfil `datos`) | <!--v:.TamanoImagen "cc65-tf-datos"-->15,3 MB<!--/v--> |
+| `cc65-tf-web` | `deploy/Dockerfile.web` | `web` (servidor estático en Go) y el *build* de la SPA | `web` | <!--v:.TamanoImagen "cc65-tf-web"-->16 MB<!--/v--> |
+| `mongo:7.0.14` | Oficial | MongoDB | `mongo` | <!--v:.TamanoImagen "mongo"-->1,06 GB<!--/v--> |
+| `redis:7.4.1` | Oficial | Redis | `redis` | <!--v:.TamanoImagen "redis"-->175 MB<!--/v--> |
 
-Nota: Las versiones de MongoDB y Redis están fijadas para que el despliegue sea reproducible. Fuente: `deploy/`.
+Nota: Las versiones de MongoDB y Redis están fijadas para que el despliegue sea reproducible. El tamaño es el que informa `docker image ls` en la máquina de referencia (evidencia del paso «servicio», sección 5.7). Fuente: `deploy/`.
 
 **Imagen del clúster.** La primera etapa (`construccion`) descarga los módulos de Go en una capa propia, que Docker reutiliza mientras `go.mod` no cambie, y compila los dos binarios con `CGO_ENABLED=0` (binarios estáticos, sin la biblioteca de C, que distroless no trae), `-trimpath` (sin rutas de la máquina que compiló) y `-ldflags="-s -w"` (sin tabla de símbolos). Copia también `docs/api`, porque el contrato OpenAPI se incrusta en el binario del coordinador con `go:embed` para servir Swagger. La segunda etapa solo copia `/out/` y declara el usuario `nonroot` y el puerto 9000 del protocolo de los nodos. El comando por defecto es el coordinador; los nodos lo cambian en Compose.
 
@@ -203,7 +203,8 @@ coordinator:
 # deploy/docker-compose.yml
 node:
   <<: *imagen
-  # Sin nombre de contenedor fijo: `--scale node=N` crea node-1 … node-N.
+  # Sin nombre de contenedor fijo: NODOS=N crea node-1 … node-N y fija -nodos
+  # del coordinador; usar solo --scale lo dejaría esperando otra cantidad.
   command:
     - /usr/local/bin/node
     - -coordinador=coordinator:9000
@@ -452,7 +453,9 @@ El coordinador tiene dos modos, según la variable `API` (@fig:estados-coordinad
 
 ![Estados del coordinador en sus dos modos de arranque](fig/estados_coordinador.svg){#fig:estados-coordinador}
 
-Nota: Máquina de estados UML 2.5; las transiciones se leen «evento [guarda] / acción». Fuente: `cmd/coordinator/main.go` y `cmd/coordinator/api.go`; diagrama en `docs/informe/tb2/diagramas/estados_coordinador.dot`.
+Nota: Máquina de estados UML 2.5; las transiciones se leen «evento [guarda] / acción». Fuente: `cmd/coordinator/main.go` y `cmd/coordinator/api.go`; el `409` y el estado `fallido`, en `internal/api/api.go` y `internal/api/entrenamientos.go`; diagrama en `docs/informe/tb2/diagramas/estados_coordinador.dot`.
+
+Los estados en rojo son los de error. En el modo de entrenamiento único, el coordinador termina con error si los nodos no se registran a tiempo, si durante el entrenamiento no queda ningún nodo sano o si la verificación encuentra pesos distintos a los secuenciales; en este último caso guarda antes el reporte. En el modo servicio, si los nodos no llegan a tiempo la API sigue respondiendo pero no entrena; un segundo pedido de entrenamiento mientras hay uno en curso se rechaza con `409 Conflict`, y un entrenamiento que falla queda como `fallido`, no publica modelo y el coordinador vuelve a «Listo».
 
 En el modo servicio, el orden de arranque de los contenedores lo fijan las dependencias de Compose: MongoDB y Redis primero, hasta que su prueba de salud responde; luego el coordinador; luego los nodos y la SPA. Un nodo puede arrancar antes de que el coordinador escuche, así que no depende de ese orden: reintenta la conexión hasta un plazo y, si la pierde a mitad de un entrenamiento, vuelve a registrarse.
 
@@ -611,6 +614,8 @@ Tabla: Scripts del repositorio {#tab:scripts}
 | `scripts/prueba-caida.sh` | Levanta el clúster, mata un nodo a mitad del entrenamiento y exige que el coordinador reasigne su shard y que los pesos sean idénticos bit a bit al secuencial |
 | `scripts/evidencia-api.sh` | Levanta el modo servicio con secretos de un solo uso, inicia sesión y prueba la API desde el anfitrión con JWT |
 | `scripts/evidencia-bd.sh` | Comprueba en MongoDB y Redis la cadena completa de un entrenamiento: modelo, entrenamiento, predicciones y claves en caché |
+| `scripts/evidencias-tb2.sh` | Ejecuta cada paso de la guía de evidencias de la TB2 y guarda su salida en `docs/informe/tb2/evidencias/` con una cabecera (fecha, máquina y commit) y, solo si el paso salió bien, la línea final `# resultado: OK`; `cmd/word` incrusta esas evidencias en el informe |
+| `scripts/paso70.sh` | Revisa en orden los pasos de la guía de evidencias y se detiene en el primero que no está hecho: un paso cuenta solo si su evidencia salió bien y es posterior a la del paso anterior. Solo lee |
 | `scripts/revalidar.sh` | Regenera en la máquina actual perfil, limpieza, gold y entrenamiento, los compara campo por campo con los reportes versionados y exige pesos idénticos con 1 y 16 workers |
 | `spin/verificar.sh` | Verifica el modelo Promela del protocolo y sus mutantes con Spin |
 | `scripts/figuras.sh` | Dibuja los diagramas UML del informe |
@@ -639,3 +644,15 @@ Las salidas siguientes se guardaron con `scripts/evidencias-tb2.sh` en la máqui
 **Sistema completo (paso 4).** `docker compose ps` muestra los siete contenedores; MongoDB y Redis en estado `healthy`, que es lo que espera el coordinador antes de arrancar. El log del coordinador sigue el orden de la @fig:estados-coordinador: la API responde antes de que lleguen los nodos y acepta entrenamientos cuando se registran todos.
 
 <!-- evidencia: evidencias/servicio.txt -->
+
+**El despliegue en pantalla.** Las tres capturas siguientes muestran el mismo arranque del paso 4 tal como lo ve quien opera el sistema. En la terminal de WSL (@fig:despliegue-terminal), `up --build -d` construye las tres imágenes propias, crea la red y el volumen y arranca los contenedores en el orden de `depends_on`: primero MongoDB y Redis, después el coordinador, que espera a que las dos bases estén `healthy`, y al final los nodos y la SPA; `docker compose ps` confirma los siete contenedores en ejecución.
+
+<!-- captura: Arranque del sistema completo en la terminal: docker compose up --build -d y docker compose ps {#fig:despliegue-terminal} [capturas/m-despliegue-terminal.png] -->
+
+En Docker Desktop (@fig:despliegue-docker-desktop), los siete contenedores del sistema aparecen en ejecución bajo el proyecto `cc65-tf`, junto a los tres de la Parte A (`loader`, `gold` y `entrenar`), que ya terminaron porque solo corren una vez para preparar los datos. Cada uno muestra su imagen y su estado, y solo dos publican un puerto en el anfitrión: el de la API y el de la SPA. Los nodos, MongoDB y Redis no publican puertos: solo son accesibles dentro de la red interna `cluster`, como se describió en la sección 5.4.
+
+<!-- captura: Los siete contenedores del sistema en Docker Desktop {#fig:despliegue-docker-desktop} [capturas/m-despliegue-docker-desktop.png] -->
+
+El log del coordinador (@fig:despliegue-logs) muestra la secuencia de la @fig:estados-coordinador: conecta MongoDB y Redis, siembra las cuentas, carga los shards y el modelo vigente, abre la API, y recién cuando se registran los tres nodos anuncia que acepta entrenamientos. Lo que inicia un entrenamiento en este modo es el `POST /api/v1/entrenamientos` del administrador, no el registro de los nodos.
+
+<!-- captura: Log de arranque del coordinador hasta el registro de los nodos {#fig:despliegue-logs} [capturas/m-despliegue-logs.png] -->

@@ -32,7 +32,9 @@ La pregunta se alinea con el **Objetivo de Desarrollo Sostenible 3 (Salud y bien
 
 La pregunta de impacto social dice **qué** se quiere saber. La **pregunta que resuelve el problema** dice además **cómo** lo responde este trabajo y con qué condición de éxito medible:
 
-> ¿Puede un sistema distribuido en Go, que entrena una regresión logística sobre el millón de casos de dengue notificados por el MINSA, estimar en menos de 100 ms el riesgo de que un caso sea con signos de alarma o grave e indicar en qué departamentos, semanas epidemiológicas y grupos de edad conviene reforzar camas, vigilancia y cerco epidemiológico?
+> ¿Puede un sistema distribuido en Go predecir en menos de 100 ms la probabilidad de severidad de un caso de dengue según su ubicación, edad y semana, y mostrar en un tablero web dónde y cuándo reforzar camas y vigilancia?
+
+Es el planteamiento que pide el enunciado: una clasificación binaria que predice la probabilidad de severidad u hospitalización del paciente según sus características y su geolocalización. La severidad es la clasificación clínica «con signos de alarma» o «grave», las formas que requieren hospitalización, y las variables son las que trae el conjunto de datos abierto del MINSA, que no incluye comorbilidades (ADR-0003).
 
 Cada parte de la pregunta tiene una respuesta verificable en este informe (@tab:pregunta).
 
@@ -41,10 +43,11 @@ Tabla: Partes de la pregunta que resuelve el problema y dónde se responde cada 
 | Parte de la pregunta | Cómo se responde | Evidencia | Sección |
 |---|---|---|---|
 | «sistema distribuido en Go» | Coordinador y nodos que se comunican por TCP, en contenedores Docker | Pesos idénticos bit a bit al secuencial, también si cae un nodo | 9, 11 |
-| «sobre el millón de casos notificados» | Carga y limpieza concurrente del archivo completo del MINSA | `reports/limpieza.json`; silver igual en secuencial y concurrente | 6, 7 |
-| «estimar el riesgo de que un caso sea con signos de alarma o grave» | Regresión logística con probabilidad calibrada | AUC, calibración y Brier sobre el conjunto de prueba | 8, 17 |
+| «la probabilidad de severidad de un caso de dengue» | Clasificación binaria con regresión logística: probabilidad calibrada de que el caso sea con signos de alarma o grave | AUC, calibración y Brier sobre el conjunto de prueba | 8, 17 |
+| «según su ubicación, edad y semana» | Departamento, edad, sexo y semana epidemiológica del millón de casos notificados, limpiados en paralelo | `reports/limpieza.json`; silver igual en secuencial y concurrente | 6, 7, 8 |
 | «en menos de 100 ms» | API REST medida con carga concurrente, JWT, caché fría y caliente | Percentil 95 de `cmd/benchapi` y colección Postman | 12, 13 |
-| «en qué departamentos, semanas y grupos de edad» | Riesgo y casos graves esperados por departamento, semana y etapa de vida | `reports/evaluacion.json`; mapa de la SPA | 16, 18 |
+| «mostrar en un tablero web» | SPA con inicio de sesión: las prioridades en el inicio, el mapa de riesgo y la predicción de un caso con sus contribuciones | Pruebas de punta a punta con Playwright y sus capturas | 16 |
+| «dónde y cuándo reforzar camas y vigilancia» | Riesgo y casos graves esperados por departamento, semana y etapa de vida | `reports/evaluacion.json`; mapa de la SPA | 17, 18 |
 
 Nota: Las cifras de cada evidencia se generan desde los reportes JSON del repositorio (sección 4.4).
 

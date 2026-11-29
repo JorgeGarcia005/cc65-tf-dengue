@@ -41,14 +41,17 @@ Tabla: Componentes del sistema, su responsabilidad y su patrón de concurrencia 
 | Parte | Componente | Responsabilidad | Concurrencia | Dónde se ejecuta |
 |---|---|---|---|---|
 | A | `cmd/loader`, `internal/ingest` | Lee el CSV por bloques de bytes, limpia y valida cada fila, escribe la capa silver | *Worker pool* sobre bloques alineados a fin de línea; resultados en una ranura por bloque y concatenación en orden | Contenedor `loader` (imagen `cc65-tf-datos`) |
+| A | `cmd/perfil` | Describe el CSV tal como llega del portal (bronze): filas, filas mal formadas, vacíos y valores por columna, casos por año y por clase, y edades por etapa de vida | *Worker pool*; verifica que el resultado sea idéntico al de un solo worker | Anfitrión (`go run`) |
 | A | `cmd/gold`, `internal/features`, `internal/gold` | Codifica las variables, separa entrenamiento y prueba y parte la matriz en shards | Secuencial (una pasada sobre silver) | Contenedor `gold` |
 | A | `cmd/entrenar`, `internal/ml` | Entrena el modelo inicial (`modelo.json`) | *Worker pool* del gradiente | Contenedor `entrenar` |
 | B | `cmd/node`, `internal/cluster`, `internal/ml` | Carga su shard y calcula, en cada época, un parcial del gradiente por bloque | *Worker pool* persistente; acumuladores privados por bloque | Contenedores `node` (N réplicas, imagen `cc65-tf`) |
 | B y C | `cmd/coordinator`, `internal/cluster` | Registra los nodos, reparte los shards, reduce los parciales en orden y actualiza los pesos; reasigna el shard de un nodo caído | Una goroutine lectora por nodo; barrera por época con plazo por shard | Contenedor `coordinator` (imagen `cc65-tf`) |
 | C | `internal/api`, `internal/auth`, `internal/ws` | API REST y WebSocket: predicción, modelo, evaluación, clúster, entrenamientos; JWT, CORS y cabeceras de seguridad | Una goroutine por petición (`net/http`); modelo vigente en un `atomic.Pointer`; *hub* de WebSocket con una goroutine escritora por cliente | Mismo proceso que el coordinador |
 | C | `internal/almacen` | Persistencia en MongoDB y caché en Redis | Registro de predicciones con búfer y un consumidor; caché *cache-aside* con presupuesto de tiempo | Mismo proceso; MongoDB y Redis en sus contenedores |
+| C | `cmd/usuarios` | Crea o actualiza en MongoDB las cuentas de la SPA a partir de variables de entorno, sin claves en el repositorio; el coordinador hace lo mismo al arrancar en modo servicio | Secuencial | Anfitrión (`go run`) |
 | D | `web/`, `cmd/web` | SPA Vigía: inicio de sesión, inicio, mapa, predicción, evaluación y administración del clúster | Asíncrona en el navegador (React); `cmd/web` sirve archivos estáticos | Navegador del usuario; archivos desde el contenedor `web` |
 | — | `cmd/benchmark`, `cmd/benchapi`, `cmd/evaluacion`, `cmd/informe`, `cmd/word` | Medición de rendimiento, evaluación del modelo y generación de este informe | Según la medición | Anfitrión (`go run`) |
+| — | `cmd/revalidar` | Compara campo por campo los reportes de referencia con los regenerados en otra máquina; todo lo que no depende del hardware, incluidos los `float64`, debe coincidir bit a bit | Secuencial | Anfitrión (`scripts/revalidar.sh`) |
 
 Nota: Fuente: comentarios de paquete de cada carpeta de `cmd/` e `internal/`. La justificación de cada patrón está en las secciones 7.4, 8.3 y 9.
 
@@ -56,7 +59,7 @@ Las tecnologías son las que fija el enunciado y no más: **Go** para todo el ba
 
 ## 4.3 Flujo de datos de punta a punta
 
-La @fig:flujo-datos sigue un caso desde el CSV del MINSA hasta la pantalla del usuario. Las acciones de cada parte están en su propio carril; las flechas discontinuas son datos que pasan de una parte a otra sin que la segunda espere a la primera.
+La @fig:flujo-datos sigue un caso desde el CSV del MINSA hasta la pantalla del usuario. Las acciones de cada parte están en su propio carril; las flechas discontinuas son datos que pasan de una parte a otra sin que la segunda espere a la primera. El carril de la SPA empieza con el inicio de sesión: la API valida la clave contra la colección `usuarios` y entrega un token JWT, que exigen las consultas y, con rol admin, el lanzamiento de un entrenamiento. En el clúster, si un nodo cae o vence su plazo, su shard se reasigna a otro nodo sano y su parcial se calcula en la misma época.
 
 ![Flujo de datos de punta a punta](fig/flujo_datos.svg){#fig:flujo-datos}
 
@@ -81,7 +84,7 @@ Tabla: Restricciones, cómo se cumplen y cómo se comprueban {#tab:restricciones
 | Más de 1 000 000 de registros procesados de forma concurrente | Enunciado y rúbrica | *Worker pool* sobre bloques del CSV completo | `reports/limpieza.json`: <!--v:miles .S.L.L.Entradas-->1 065 274<!--/v--> filas leídas |
 | Goroutines y canales; sin condiciones de carrera | Enunciado, rúbrica y `AGENTS.md` | Acumuladores privados por bloque; estado compartido solo con canal, mutex o atómicos | `go test -race ./...` en el trabajo «Go» del CI |
 | Comunicación TCP entre los nodos y el coordinador | Enunciado | Protocolo propio de JSON por línea (sección 9.2) | Tests de `internal/cluster`; modelo Promela verificado con Spin |
-| API en menos de 100 ms | Enunciado | Predicción como producto punto, modelo en memoria, caché Redis | `cmd/benchapi` (sección 13): p95 de <!--v:dos (index .APIJWT.Corridas 0).P95-->3,89<!--/v--> ms |
+| API en menos de 100 ms | Enunciado | Predicción como producto punto, modelo en memoria, caché Redis | `cmd/benchapi` (sección 13): p95 de <!--v:dos (index .APIJWT.Corridas 0).P95-->1,62<!--/v--> ms |
 | MongoDB persistente y Redis como caché | Enunciado | `internal/almacen` | Trabajo «MongoDB y Redis» del CI (tests de integración) |
 | WebSocket para el tiempo real; JWT | Enunciado | `internal/ws` (RFC 6455) e `internal/auth` (HS256) | Tests de `internal/ws`, `internal/auth` e `internal/api` |
 | Núcleo con biblioteca estándar; terceros solo para MongoDB y Redis; sin bibliotecas de ML | `AGENTS.md`, aprobado por el profesor (ADR-0003) | `go.mod` declara solo los dos drivers | Revisión del juez en cada PR; `go.mod` |

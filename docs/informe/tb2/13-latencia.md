@@ -21,10 +21,10 @@ Tabla: Latencia de POST /api/v1/predicciones con JWT, medida en el cliente {#tab
 
 | Corrida | Peticiones | Errores | HIT / MISS | Peticiones por segundo | p50 (ms) | p95 (ms) | p99 (ms) | Máx. (ms) | p95 < 100 ms |
 |---|---:|---:|---|---:|---:|---:|---:|---:|:---:|
-| Caché fría (consultas distintas) | 2 000 | 0 | 0 / 2 000 | 6 530 | 2,28 | 3,89 | 4,64 | 6,42 | sí |
-| Caché caliente (en Redis) | 2 000 | 0 | 2 000 / 0 | 8 153 | 1,76 | 3,09 | 3,89 | 6,76 | sí |
+| Caché fría (consultas distintas) | 2 000 | 0 | 0 / 2 000 | 14 702 | 1,00 | 1,62 | 2,07 | 2,70 | sí |
+| Caché caliente (en Redis) | 2 000 | 0 | 2 000 / 0 | 15 533 | 0,90 | 1,71 | 2,03 | 2,58 | sí |
 
-Nota: `go run ./cmd/benchapi -exigir-p95 100ms` con 16 clientes concurrentes contra el sistema en Docker Compose (windows/amd64), con un JWT del analista en cada petición; modelo `5cb7a4120775`. La latencia va desde que el cliente envía la petición hasta que lee la respuesta completa. Fuente: `reports/bench_api_jorge-pc_jwt.json`.
+Nota: `go run ./cmd/benchapi -exigir-p95 100ms` con 16 clientes concurrentes contra el sistema en Docker Compose (linux/amd64), con un JWT del analista en cada petición; modelo `8caf13037075`. La latencia va desde que el cliente envía la petición hasta que lee la respuesta completa. Fuente: `reports/bench_api_deez_jwt.json`.
 <!-- /generado -->
 
 **Análisis.** En las dos corridas el p95 queda muy por debajo del límite, incluso con el JWT verificado en cada petición. La caché caliente es más rápida porque evita el cálculo del modelo y la escritura en Redis, pero la diferencia es pequeña: el cálculo de una predicción es un producto escalar de unas decenas de variables, así que el tiempo lo dominan la red local y el protocolo HTTP. Esto significa que el sistema cumple el requisito aunque Redis no esté disponible, porque la API calcula igual cuando la caché no responde dentro de su presupuesto (sección 12.1).
@@ -37,8 +37,8 @@ Tres decisiones de diseño explican estos tiempos: el modelo se lee de un `atomi
 
 <!-- evidencia: evidencias/benchapi.txt -->
 
-**Postman.** La colección completa (@tab:postman) se ejecutó con el *Collection Runner*. La @fig:postman-runner muestra todas las aserciones en verde, incluida la de «responde en menos de 100 ms» de cada endpoint, y el tiempo de cada petición.
+**Postman.** La colección completa (@tab:postman) se ejecutó con el *Collection Runner*. La @fig:postman-runner muestra el resumen de la corrida, con todas las aserciones aprobadas, ninguna con error y el tiempo medio de respuesta, y las primeras peticiones con su código, su tiempo y su tamaño. Entre las aserciones de cada endpoint está la de «responde en menos de 100 ms»; la colección entera no cabe legible en una captura, pero el resumen cuenta todas sus aserciones.
 
-<!-- captura: Ejecución de la colección de Postman con el Collection Runner: aserciones y tiempo de cada petición {#fig:postman-runner} [capturas/m-postman-runner.png] -->
+<!-- captura: Ejecución de la colección de Postman con el Collection Runner: resumen de las aserciones y tiempo de las primeras peticiones {#fig:postman-runner} [capturas/m-postman-runner.png] -->
 
 **Latencia en vivo.** La API también mide su propia latencia: anota el tiempo de cada predicción y el panel de administración muestra el p95 de las últimas peticiones mientras el sistema está en uso (@fig:admin-entrenando, sección 16.4). Es una tercera medición, tomada dentro del servidor y con el clúster entrenando al mismo tiempo.

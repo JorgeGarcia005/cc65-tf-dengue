@@ -23,7 +23,7 @@ Tabla: Métricas del modelo en el conjunto de prueba {#tab:metricas}
 | Exactitud | 57,10 % | Casos clasificados correctamente, de ambas clases |
 | Brier (riesgo calibrado) | 0,1078 | Error cuadrático medio entre el riesgo y lo ocurrido (menor es mejor) |
 
-Nota: 190 819 casos de prueba, de los cuales 24 002 tienen signos de alarma o son graves; umbral de clasificación 0,5 sobre la probabilidad ponderada. Modelo `655c9dc770fa`. Fuente: `reports/evaluacion.json`, generado por `cmd/evaluacion`.
+Nota: 190 819 casos de prueba, de los cuales 24 002 tienen signos de alarma o son graves; umbral de clasificación 0,5 sobre la probabilidad ponderada. Modelo `8caf13037075`. Fuente: `reports/evaluacion.json`, generado por `cmd/evaluacion`.
 
 Tabla: Matriz de confusión en el conjunto de prueba {#tab:confusion}
 
@@ -37,7 +37,7 @@ Nota: Umbral 0,5. Fuente: `reports/evaluacion.json`.
 
 **Poder de discriminación.** El AUC de <!--v:cuatro .Eval.Metricas.AUC-->0,6221<!--/v--> indica que el modelo ordena el riesgo mejor que el azar, pero de forma **moderada**. Es lo esperable con las variables disponibles: el conjunto de datos abiertos solo informa edad, sexo, lugar y momento de la notificación. No incluye los factores que la literatura asocia con la gravedad del dengue, como comorbilidades, infección previa por otro serotipo o resultados de laboratorio (Huang et al., 2020). El modelo no sirve para decidir sobre un paciente individual, y no se propone para eso.
 
-**Sensibilidad frente a precisión.** Con el umbral del modelo, se detecta el <!--v:pct .Eval.Metricas.Recall-->61,91<!--/v--> % de los casos con signos de alarma, a costa de una precisión baja: muchos casos marcados no los tienen. Es consecuencia de los pesos por clase (sección 8.2), que priorizan no perder casos graves. Para la pregunta del proyecto, que es de planificación y no de diagnóstico, lo importante no es la clasificación de cada caso sino que el **riesgo agregado** sea correcto, y eso lo mide la calibración.
+**Sensibilidad frente a precisión.** Con el umbral del modelo, se detecta el <!--v:pct .Eval.Metricas.Recall-->61,91<!--/v--> % de los casos con signos de alarma, a costa de una precisión baja: muchos casos marcados no los tienen. Es consecuencia de los pesos por clase (sección 8.2), que priorizan no perder casos graves. Por eso el informe usa dos escalas: la **probabilidad ponderada**, con la que el umbral decide la clase, y el **riesgo calibrado**, que deshace el desplazamiento de los pesos con la corrección de *prior* de King y Zeng (2001) y es el que usan la calibración, el mapa y las prioridades. Para la pregunta del proyecto, que es de planificación y no de diagnóstico, lo importante no es la clasificación de cada caso sino que el **riesgo agregado** sea correcto, y eso lo mide la calibración.
 
 **Calibración.** La @tab:calibracion compara, por deciles de riesgo, el riesgo que predice el modelo con la proporción de casos que realmente tuvieron signos de alarma. Si en cada decil la tasa observada está cerca del riesgo medio, sumar los riesgos de un grupo de casos da una buena estimación de cuántos tendrán signos de alarma. En los datos de prueba, el riesgo medio va de <!--v:pct (index .Eval.Calibracion 0).Riesgo-->6,33<!--/v--> % en el primer decil a <!--v:pct (index .Eval.Calibracion 9).Riesgo-->21,55<!--/v--> % en el último, y la tasa observada lo sigue de cerca en todos los deciles: el modelo distingue grupos de casos con riesgo varias veces distinto, aunque no pueda separar con certeza un caso de otro. Esa suma, los **casos esperados**, es la cifra con la que la sección 18 responde la pregunta de impacto.
 
@@ -109,7 +109,7 @@ Tabla: Resumen de las pruebas de rendimiento {#tab:resumen-rendimiento}
 | Limpieza de <!--v:miles .LoaderRef.Filas-->1 065 274<!--/v--> filas | *Speedup* de <!--v:dos (index .LoaderRef.Mediciones 4).Speedup-->3,25<!--/v--> con <!--v:(index .LoaderRef.Mediciones 4).Workers-->16<!--/v--> workers | Silver igual al secuencial | @tab:bench-loader |
 | Gradiente de una época (datos reales) | *Speedup* de <!--v:dos (index .GradGold.Mediciones 5).Speedup-->10,10<!--/v--> con <!--v:(index .GradGold.Mediciones 5).Workers-->16<!--/v--> workers | Igual bit a bit | @tab:bench-gradiente-gold |
 | Entrenamiento distribuido | *Speedup* de <!--v:dos (index .Cluster.Mediciones .Ultimo).Speedup-->4,80<!--/v--> con <!--v:(index .Cluster.Mediciones .Ultimo).Nodos-->5<!--/v--> nodos (eficiencia <!--v:dos (index .Cluster.Mediciones .Ultimo).Eficiencia-->0,96<!--/v-->) | Igual bit a bit | @tab:cluster |
-| API de predicción con JWT | p95 de <!--v:dos (index .APIJWT.Corridas 0).P95-->3,89<!--/v--> ms (caché fría) y <!--v:dos (index .APIJWT.Corridas 1).P95-->3,09<!--/v--> ms (caliente), límite 100 ms | Sin errores; aciertos de caché esperados | @tab:latencia |
+| API de predicción con JWT | p95 de <!--v:dos (index .APIJWT.Corridas 0).P95-->1,62<!--/v--> ms (caché fría) y <!--v:dos (index .APIJWT.Corridas 1).P95-->1,71<!--/v--> ms (caliente), límite 100 ms | Sin errores; aciertos de caché esperados | @tab:latencia |
 | Observar el entrenamiento en vivo | Diferencia de pocos puntos porcentuales por época | Igual bit a bit | @tab:observador |
 
 Nota: Elaboración propia a partir de las tablas citadas.

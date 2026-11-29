@@ -132,7 +132,7 @@ func Finalizar(total Parcial, cfg Config, w []float64) Gradiente {
 
 ## 8.3 Paralelización dentro del nodo
 
-Cada época se calculan <!--v:.S.M.S.Bloques-->187<!--/v--> bloques de <!--v:.S.M.S.TamBloque-->4096<!--/v--> filas. `ml.Pool` los reparte entre un número fijo de goroutines que se crean una sola vez y viven todo el entrenamiento (@fig:worker-pool). Crearlas en cada época costaría poco frente al cálculo de todos los bloques, pero el *pool* persistente además conserva el búfer privado de cada worker y evita reservar memoria época tras época (ADR-0002).
+Cada época se calculan <!--v:.S.M.S.Bloques-->187<!--/v--> bloques de <!--v:.S.M.S.TamBloque-->4096<!--/v--> filas. `ml.Pool` los reparte entre un número fijo de goroutines, las tareas ligeras de Go que se comunican por canales (Donovan y Kernighan, 2015), que se crean una sola vez y viven todo el entrenamiento (@fig:worker-pool). Crearlas en cada época costaría poco frente al cálculo de todos los bloques, pero el *pool* persistente además conserva el búfer privado de cada worker y evita reservar memoria época tras época (ADR-0002).
 
 ![Cálculo del gradiente dentro de un nodo: reparto de bloques por canal, acumuladores privados, barrera y reducción en orden](fig/worker_pool.svg){#fig:worker-pool}
 

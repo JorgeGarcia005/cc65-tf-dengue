@@ -19,6 +19,9 @@
 # la carátula que cmd/word borra, p. ej. el nombre de un exintegrante).
 set -euo pipefail
 cd "$(dirname "$0")/.."
+# Sin colores de terminal: vitest y Playwright los imprimen aunque la salida
+# vaya a un archivo, y un ESC (U+001B) hace que cmd/word rechace el Word (#70).
+export NO_COLOR=1
 
 EVID=docs/informe/tb2/evidencias
 mkdir -p "$EVID" reports data
@@ -46,6 +49,10 @@ cabecera() {
 # evidencias/<paso>.txt y agrega «# resultado: OK» solo si terminó bien.
 registrar() {
   local paso=$1 desc=$2 fn=$3 archivo="$EVID/$1.txt" tmp
+  # La evidencia anterior de este paso se borra antes de correrlo: si había
+  # fallado, los tests del paso «pruebas» la leerían y el reintento fallaría
+  # siempre (TestEvidenciasSoloDelScript, TestInformesSinAvisos).
+  rm -f "$archivo"
   tmp=$(mktemp)
   cabecera "$paso" "$desc" >"$tmp"
   echo "== $desc"
@@ -142,6 +149,10 @@ p_servicio() {
   done
   "${SERV[@]}" logs --no-color coordinator | grep -q "la API acepta entrenamientos" ||
     { echo "los nodos no se registraron en 3 minutos"; "${SERV[@]}" logs --no-color coordinator; return 1; }
+  # cmd/informe lee este bloque para la columna de tamaños de #tab:imagenes.
+  echo "-- imágenes del despliegue (docker image ls)"
+  docker image ls --filter 'reference=cc65-tf*' --filter 'reference=mongo:7.0.14' --filter 'reference=redis:7.4.1' \
+    --format 'table {{.Repository}}\t{{.Tag}}\t{{.Size}}'
   echo "-- docker compose ps"
   "${SERV[@]}" ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
   echo "-- log de arranque del coordinador"
@@ -198,9 +209,34 @@ p_spin() {
   bash spin/verificar.sh
 }
 
+# Pruebas que sustentan las tablas del informe (observación PC4-2): limpieza
+# determinista, secuencial = distribuido bit a bit, caída y reasignación,
+# corte de un nodo por la API en modo demo, y caché fría sin repeticiones y
+# caliente desde Redis. Se corren con -v para que la evidencia muestre cada una.
+PRUEBAS_CLAVE=(
+  TestMapearEnOrdenEsDeterministaYSinCarreras TestLimpiezaConcurrenteIgualALaSecuencial
+  TestEquivalencia TestShardsReproducenElGradienteGlobal
+  TestEquivalenciaClusterSecuencialBitABit TestCortarNodoEnLaEpocaKReasignaYEsIgualAlSecuencial
+  TestCaidaEscalonadaPorEOFYPlazoNoDescartaAlNodoSano TestServicioDemoCortarNodoPorLaAPI
+  TestDemoCortarNodoYRitmo TestMedirSeparaCacheFriaYCaliente TestGeneradorNoRepiteConsultas
+)
+PAQUETES_CLAVE=(./internal/ingest ./internal/ml ./internal/gold ./internal/cluster ./internal/api ./cmd/coordinator ./cmd/benchapi)
+
 p_pruebas() {
+  # Los reportes de los pasos 3 a 11 cambian las cifras del informe; sin esto,
+  # TestInformeTB2AlDia falla hasta el paso 17.
+  echo "-- go run ./cmd/informe (cifras del informe al día con los reportes de los pasos anteriores)"
+  go run ./cmd/informe 2>&1 | { grep -vE ' escrito | regiones regeneradas ' || true; }
   echo "-- go test -race ./... (requiere gcc: en WSL)"
   go test -race -count=1 ./... 2>&1 | grep -v 'no test files'
+  echo "-- pruebas que sustentan las tablas del informe (go test -race -v)"
+  local salida n
+  salida=$(go test -race -v -count=1 -run "^($(IFS='|'; echo "${PRUEBAS_CLAVE[*]}"))\$" "${PAQUETES_CLAVE[@]}" 2>&1) ||
+    { printf '%s\n' "$salida" | tail -40; return 1; }
+  printf '%s\n' "$salida" | grep -E '^(=== RUN   Test[^/]*$|--- (PASS|FAIL): |ok  |FAIL)'
+  n=$(printf '%s\n' "$salida" | grep -cE '^--- PASS: Test')
+  [[ $n -eq ${#PRUEBAS_CLAVE[@]} ]] ||
+    { echo "se esperaban ${#PRUEBAS_CLAVE[@]} pruebas en PASS y hubo $n (¿se renombró alguna?)"; return 1; }
   echo "-- SPA: tipos y tests (Vitest)"
   ( cd web && npm ci --no-audit --no-fund >/dev/null && npx tsc -b && npx vitest run )
 }

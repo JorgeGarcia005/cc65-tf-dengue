@@ -1,5 +1,5 @@
 {
-  "generado": "2026-10-24T16:05:11-05:00",
+  "generado": "2026-11-28T06:53:24Z",
   "filas_silver": 1065260,
   "ano_min": 2011,
   "filas_excluidas_por_ano": 109144,
@@ -101,5 +101,5 @@
       "depto_otros"
     ]
   },
-  "seg_lectura_silver": 1.27151312
+  "seg_lectura_silver": 0.286876653
 }

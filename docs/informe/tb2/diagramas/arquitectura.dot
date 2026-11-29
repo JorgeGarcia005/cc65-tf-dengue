@@ -3,46 +3,46 @@
 // Los nombres de imágenes, servicios, puertos y redes son los de
 // deploy/docker-compose.yml y deploy/docker-compose.api.yml.
 digraph arquitectura {
-  graph [rankdir=TB, fontname="Liberation Serif", fontsize=11, nodesep=0.4, ranksep=0.55,
+  graph [style="rounded,filled", fillcolor="#3E6FA80D", color="#A9BBCF", fontcolor="#2D3B4E", rankdir=TB, fontname="Liberation Sans", fontsize=11, nodesep=0.4, ranksep=0.55,
          splines=polyline, pad=0.1, compound=true, newrank=true]
-  node  [shape=box, fontname="Liberation Serif", fontsize=11, penwidth=0.9, height=0.42, margin="0.14,0.06"]
-  edge  [fontname="Liberation Serif", fontsize=9.5, penwidth=0.8, arrowsize=0.6, arrowhead=vee]
+  node  [style="rounded,filled", fillcolor="#E8F0FB", color="#3E6FA8", fontcolor="#1F2A37", shape=box, fontname="Liberation Sans", fontsize=11, penwidth=0.9, height=0.42, margin="0.14,0.06"]
+  edge  [color="#5A6B7D", fontcolor="#3B4A5A", fontname="Liberation Sans", fontsize=10, penwidth=1.0, arrowsize=0.75, arrowhead=vee]
 
   subgraph cluster_navegador {
-    label=<«dispositivo» Navegador del usuario>; labeljust=l; fontsize=9.5; penwidth=0.7
-    spa [label=<«artefacto»<br/>SPA Vigía (React + Vite)>]
+    label=<«dispositivo» Navegador del usuario>; labeljust=l; fontsize=11; penwidth=1.0
+    spa [fillcolor="#E2F3EA", color="#3B8A5E", label=<«artefacto»<br/>SPA Vigía (React + Vite)>]
   }
 
   subgraph cluster_anfitrion {
-    label=<«entorno de ejecución» Docker Compose (anfitrión)>; labeljust=l; fontsize=9.5; penwidth=0.7
+    label=<«entorno de ejecución» Docker Compose (anfitrión)>; labeljust=l; fontsize=11; penwidth=1.0
 
     subgraph cluster_web {
-      label=<«contenedor» web (imagen cc65-tf-web)>; labeljust=l; fontsize=9.5; penwidth=0.7
+      label=<«contenedor» web (imagen cc65-tf-web)>; labeljust=l; fontsize=11; penwidth=1.0
       web [label=<cmd/web<br/>archivos de la SPA y API_URL>]
     }
 
     subgraph cluster_red {
-      label=<«red» cluster>; labeljust=l; fontsize=9.5; penwidth=0.7; style=dashed
+      label=<«red» cluster>; labeljust=l; fontsize=11; penwidth=1.0; style="rounded,dashed,filled"
       subgraph cluster_coord {
-        label=<«contenedor» coordinator (imagen cc65-tf)>; labeljust=l; fontsize=9.5; style=solid
+        label=<«contenedor» coordinator (imagen cc65-tf)>; labeljust=l; fontsize=11; style="rounded,filled"
         coord [label=<cmd/coordinator<br/>API REST y WebSocket,<br/>parameter server>]
       }
       subgraph cluster_nodos {
-        label=<«contenedor» node, N réplicas (imagen cc65-tf)>; labeljust=l; fontsize=9.5; style=solid
-        nodo [shape=box3d, label=<cmd/node<br/>worker pool del gradiente>]
+        label=<«contenedor» node, N réplicas (imagen cc65-tf)>; labeljust=l; fontsize=11; style="rounded,filled"
+        nodo [shape=box3d, style=filled, label=<cmd/node<br/>worker pool del gradiente>]
       }
       subgraph cluster_mongo {
-        label=<«contenedor» mongo>; labeljust=l; fontsize=9.5; style=solid
-        mongo [shape=cylinder, label=<MongoDB<br/>modelos, entrenamientos,<br/>predicciones, usuarios>]
+        label=<«contenedor» mongo>; labeljust=l; fontsize=11; style="rounded,filled"
+        mongo [shape=cylinder, fillcolor="#FCEFD2", color="#B7862B", label=<MongoDB<br/>modelos, entrenamientos,<br/>predicciones, usuarios>]
       }
       subgraph cluster_redis {
-        label=<«contenedor» redis>; labeljust=l; fontsize=9.5; style=solid
-        redis [shape=cylinder, label=<Redis<br/>caché de predicciones>]
+        label=<«contenedor» redis>; labeljust=l; fontsize=11; style="rounded,filled"
+        redis [shape=cylinder, fillcolor="#FCEFD2", color="#B7862B", label=<Redis<br/>caché de predicciones>]
       }
     }
 
     subgraph cluster_datos {
-      label=<«contenedor» loader, gold, entrenar (imagen cc65-tf-datos, perfil datos, sin red)>; labeljust=l; fontsize=9.5; penwidth=0.7
+      label=<«contenedor» loader, gold, entrenar (imagen cc65-tf-datos, perfil datos, sin red)>; labeljust=l; fontsize=11; penwidth=1.0
       loader   [label=<cmd/loader>]
       gold     [label=<cmd/gold>]
       entrenar [label=<cmd/entrenar>]
@@ -50,8 +50,8 @@ digraph arquitectura {
       gold -> entrenar [label=" gold"]
     }
 
-    bronze [shape=note, label=<«artefacto»<br/>data/bronze/*.csv<br/>(MINSA)>]
-    vol    [shape=folder, label=<«volumen» data/gold<br/>shards y modelo.json>]
+    bronze [shape=note, fillcolor="#EFEFEA", color="#7D7D74", label=<«artefacto»<br/>data/bronze/*.csv<br/>(MINSA)>]
+    vol    [shape=folder, fillcolor="#EFEFEA", color="#7D7D74", label=<«volumen» data/gold<br/>shards y modelo.json>]
   }
 
   {rank=same; spa; bronze}
