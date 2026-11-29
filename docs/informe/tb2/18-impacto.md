@@ -1,6 +1,6 @@
 # 18. Respuesta a la pregunta de impacto social
 
-La pregunta del proyecto (sección 2.2) es: **¿en qué departamentos, semanas epidemiológicas y grupos de edad conviene reforzar camas, vigilancia y cerco epidemiológico por dengue con signos de alarma?** Esta sección la responde con el modelo evaluado en la sección 17.
+La pregunta de impacto social (sección 2.3) es: **¿en qué departamentos, semanas epidemiológicas y grupos de edad conviene reforzar camas, vigilancia y cerco epidemiológico por dengue con signos de alarma?** Esta sección la responde con el modelo evaluado en la sección 17.
 
 **Cómo se mide la necesidad.** La cifra central son los **casos esperados con signos de alarma o graves** de un grupo: la suma del riesgo calibrado de sus casos notificados. Combina dos cosas que importan a quien planifica: cuántos casos llegan (volumen) y qué tan probable es que cada uno se complique (riesgo). Un departamento con muchos casos de riesgo moderado puede necesitar más camas que uno con pocos casos de riesgo alto. Como el modelo está bien calibrado (@tab:calibracion), esa suma estima bien cuántos casos con signos de alarma tendrá el grupo. Las cifras son del conjunto de prueba, una muestra del <!--v:pct .S.M.S.FracTest-->20,00<!--/v--> % de los casos de 2011 a 2025, así que las proporciones valen para todos los casos del periodo.
 
