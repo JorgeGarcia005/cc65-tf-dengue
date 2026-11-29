@@ -37,8 +37,8 @@ Tres decisiones de diseño explican estos tiempos: el modelo se lee de un `atomi
 
 <!-- evidencia: evidencias/benchapi.txt -->
 
-**Postman.** La colección completa (@tab:postman) se ejecutó con el *Collection Runner*. La @fig:postman-runner muestra todas las aserciones en verde, incluida la de «responde en menos de 100 ms» de cada endpoint, y el tiempo de cada petición.
+**Postman.** La colección completa (@tab:postman) se ejecutó con el *Collection Runner*. La @fig:postman-runner muestra el resumen de la corrida, con todas las aserciones aprobadas, ninguna con error y el tiempo medio de respuesta, y las primeras peticiones con su código, su tiempo y su tamaño. Entre las aserciones de cada endpoint está la de «responde en menos de 100 ms»; la colección entera no cabe legible en una captura, pero el resumen cuenta todas sus aserciones.
 
-<!-- captura: Ejecución de la colección de Postman con el Collection Runner: aserciones y tiempo de cada petición {#fig:postman-runner} [capturas/m-postman-runner.png] -->
+<!-- captura: Ejecución de la colección de Postman con el Collection Runner: resumen de las aserciones y tiempo de las primeras peticiones {#fig:postman-runner} [capturas/m-postman-runner.png] -->
 
 **Latencia en vivo.** La API también mide su propia latencia: anota el tiempo de cada predicción y el panel de administración muestra el p95 de las últimas peticiones mientras el sistema está en uso (@fig:admin-entrenando, sección 16.4). Es una tercera medición, tomada dentro del servidor y con el clúster entrenando al mismo tiempo.
