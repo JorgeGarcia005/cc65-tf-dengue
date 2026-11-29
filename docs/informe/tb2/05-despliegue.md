@@ -452,7 +452,9 @@ El coordinador tiene dos modos, según la variable `API` (@fig:estados-coordinad
 
 ![Estados del coordinador en sus dos modos de arranque](fig/estados_coordinador.svg){#fig:estados-coordinador}
 
-Nota: Máquina de estados UML 2.5; las transiciones se leen «evento [guarda] / acción». Fuente: `cmd/coordinator/main.go` y `cmd/coordinator/api.go`; diagrama en `docs/informe/tb2/diagramas/estados_coordinador.dot`.
+Nota: Máquina de estados UML 2.5; las transiciones se leen «evento [guarda] / acción». Fuente: `cmd/coordinator/main.go` y `cmd/coordinator/api.go`; el `409` y el estado `fallido`, en `internal/api/api.go` y `internal/api/entrenamientos.go`; diagrama en `docs/informe/tb2/diagramas/estados_coordinador.dot`.
+
+Los estados en rojo son los de error. En el modo de entrenamiento único, el coordinador termina con error si los nodos no se registran a tiempo, si durante el entrenamiento no queda ningún nodo sano o si la verificación encuentra pesos distintos a los secuenciales; en este último caso guarda antes el reporte. En el modo servicio, si los nodos no llegan a tiempo la API sigue respondiendo pero no entrena; un segundo pedido de entrenamiento mientras hay uno en curso se rechaza con `409 Conflict`, y un entrenamiento que falla queda como `fallido`, no publica modelo y el coordinador vuelve a «Listo».
 
 En el modo servicio, el orden de arranque de los contenedores lo fijan las dependencias de Compose: MongoDB y Redis primero, hasta que su prueba de salud responde; luego el coordinador; luego los nodos y la SPA. Un nodo puede arrancar antes de que el coordinador escuche, así que no depende de ese orden: reintenta la conexión hasta un plazo y, si la pierde a mitad de un entrenamiento, vuelve a registrarse.
 

@@ -29,26 +29,37 @@ digraph flujo_datos {
     reducir   [shape=box, style="rounded,filled", label="Reducir en orden de bloque\ny actualizar los pesos"]
     decision  [shape=diamond, label="", width=0.3, height=0.3, fixedsize=true]
     publicar  [shape=box, style="rounded,filled", label="Publicar el modelo nuevo\n(versión, MongoDB)"]
+    reasignar [shape=box, style="rounded,filled", label="Reasignar el shard del nodo\ncaído a otro nodo sano"]
     registrar -> epoca -> reducir -> decision
+    epoca -> reasignar [label=" un nodo cae o\n vence su plazo"]
+    reasignar -> epoca [label=" su parcial se calcula\n en la misma época"]
     decision -> epoca [label=" [quedan épocas]"]
     decision -> publicar [label=" [última época]"]
   }
 
   subgraph cluster_c {
     label="Parte C: API REST (internal/api)"; labeljust=l; fontsize=11; penwidth=1.0
+    auth     [shape=box, style="rounded,filled", label="Validar la clave (PBKDF2)\ny emitir el token JWT"]
     predecir [shape=box, style="rounded,filled", label="Predecir el riesgo de un caso\n(Redis primero, luego el modelo)"]
-    mongo    [shape=box, style=filled, fillcolor="#EFEFEA", color="#7D7D74", label="[MongoDB]\nmodelos, entrenamientos,\npredicciones"]
+    mongo    [shape=box, style=filled, fillcolor="#EFEFEA", color="#7D7D74", label="[MongoDB]\nmodelos, entrenamientos,\npredicciones, usuarios"]
     redis    [shape=box, style=filled, fillcolor="#EFEFEA", color="#7D7D74", label="[Redis]\npredicciones en caché"]
   }
 
   subgraph cluster_d {
     label="Parte D: SPA Vigía (web/)"; labeljust=l; fontsize=11; penwidth=1.0
+    login     [shape=box, style="rounded,filled", label="Iniciar sesión\n(correo y clave)"]
     consultar [shape=box, style="rounded,filled", label="Consultar riesgo, mapa\ny evaluación"]
     lanzar    [shape=box, style="rounded,filled", label="Lanzar un entrenamiento\n(POST /entrenamientos)"]
     vivo      [shape=box, style="rounded,filled", label="Ver el entrenamiento\nen vivo (WebSocket)"]
   }
 
   inicio -> bronze
+  inicio_u [shape=circle, style=filled, fillcolor="#243447", color="#243447", label="", width=0.16, height=0.16, fixedsize=true]
+  inicio_u -> login
+  login -> auth
+  mongo -> auth [style=dashed, label=" usuarios"]
+  auth -> consultar [label=" JWT"]
+  auth -> lanzar [label=" JWT (rol admin)"]
   gold -> registrar [style=dashed, label=" shards (volumen)"]
   modelo -> predecir [style=dashed, label=" modelo inicial"]
   lanzar -> epoca [label=" inicia (nodos ya\n registrados)"]

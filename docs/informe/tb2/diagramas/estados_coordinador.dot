@@ -1,6 +1,7 @@
 // Máquina de estados (UML 2.5) del coordinador en sus dos modos de arranque.
 // Fuente de docs/informe/tb2/fig/estados_coordinador.svg: make figuras.
-// Transiciones: evento [guarda] / acción. Código: cmd/coordinator/main.go y api.go.
+// Transiciones: evento [guarda] / acción. Código: cmd/coordinator/main.go y api.go;
+// el 409 y el estado «fallido», en internal/api/api.go y entrenamientos.go.
 digraph estados_coordinador {
   graph [style="rounded,filled", fillcolor="#3E6FA80D", color="#A9BBCF", fontcolor="#2D3B4E", rankdir=TB, fontname="Liberation Sans", fontsize=11, nodesep=0.45, ranksep=0.42,
          splines=polyline, pad=0.1, newrank=true]
@@ -25,6 +26,11 @@ digraph estados_coordinador {
     u_entrena -> u_escribe [label=" fin [VERIFICAR=false]"]
     u_verifica -> u_escribe [label=" [pesos idénticos\n bit a bit]"]
     u_escribe -> u_fin [label=" / «fin» a los nodos"]
+    u_error    [fillcolor="#FBE4E1", color="#B4473B", label="Termina con error\n(log.Fatal)"]
+    u_espera -> u_error [label=" plazo de registro\n vencido"]
+    u_entrena -> u_error [label=" no queda ningún\n nodo sano"]
+    u_verifica -> u_error [label=" [pesos distintos]\n / guarda el reporte"]
+    u_error -> u_fin
   }
 
   subgraph cluster_servicio {
@@ -39,6 +45,11 @@ digraph estados_coordinador {
     s_listo -> s_entrena [label=" POST /api/v1/entrenamientos\n [rol admin]"]
     s_entrena -> s_listo [label=" fin / publica el modelo,\n guarda en MongoDB"]
     s_listo -> s_fin [label=" SIGTERM / «fin»\n a los nodos"]
+    s_sinnodos [fillcolor="#FBE4E1", color="#B4473B", label="Sin nodos\n(la API responde, pero no entrena)"]
+    s_espera -> s_sinnodos [label=" plazo de registro\n vencido"]
+    s_sinnodos -> s_fin [label=" SIGTERM"]
+    s_entrena -> s_entrena [label=" POST /api/v1/entrenamientos\n / 409 Conflict"]
+    s_entrena -> s_listo [label=" error / estado «fallido»,\n no publica el modelo"]
   }
 
   cargando -> u_carga [label=" [-api vacío]"]
