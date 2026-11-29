@@ -1,0 +1,18 @@
+# evidencia: entorno — Herramientas, CPU y dataset
+# fecha: 2026-11-28 01:52:05 -0500
+# máquina: deez (Linux x86_64)
+# commit: 32ee6a1 (feature/70-evidencias)
+
+-- herramientas
+go version go1.24.4 linux/amd64
+node v22.23.5
+docker cliente 29.9.3, servidor 29.9.3 (linux/amd64)
+Docker Compose version v5.7.0
+-- CPU
+CPU(s):                                  16
+Model name:                              AMD Ryzen 7 5800X 8-Core Processor
+-- dataset (sha256 contra data/MANIFEST.sha256)
+data/bronze/vigilancia_dengue_2000_2025.csv: OK
+-- rama y último commit
+32ee6a1 Merge pull request #100 from JorgeGarcia005/feature/99-guia-jose-70 (JorgeGarcia005)
+# resultado: OK

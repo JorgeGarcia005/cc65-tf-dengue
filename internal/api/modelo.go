@@ -30,8 +30,10 @@ type Modelo struct {
 	Umbral      float64           `json:"umbral"`
 	AjustePrior float64           `json:"ajuste_prior"`
 	Generado    string            `json:"generado"`
-	// Version identifica los pesos: los primeros 12 hex del sha256 del JSON.
-	// La caché de predicciones la usa en la clave (#29).
+	// Version identifica el modelo: los primeros 12 hex del sha256 del JSON de
+	// pesos, esquema, umbral y ajuste, sin Generado (auditoría TB2 B2): reentrenar
+	// con los mismos pesos da la misma versión. La caché de predicciones la usa
+	// en la clave (#29).
 	Version string `json:"-"`
 }
 
@@ -57,7 +59,11 @@ func CargarModelo(b []byte) (*Modelo, error) {
 	if m.Umbral <= 0 || m.Umbral >= 1 {
 		return nil, fmt.Errorf("modelo: umbral %v fuera de (0, 1)", m.Umbral)
 	}
-	m.Version = version(b)
+	v, err := versionDe(&m)
+	if err != nil {
+		return nil, err
+	}
+	m.Version = v
 	return &m, nil
 }
 
@@ -67,11 +73,11 @@ func (m *Modelo) conPesos(w []float64, generado string) (*Modelo, error) {
 	if len(w) != m.Esquema.D()+1 {
 		return nil, fmt.Errorf("el entrenamiento devolvió %d pesos, se esperaban %d", len(w), m.Esquema.D()+1)
 	}
-	b, err := json.Marshal(n)
+	v, err := versionDe(n)
 	if err != nil {
 		return nil, err
 	}
-	n.Version = version(b)
+	n.Version = v
 	return n, nil
 }
 
@@ -101,9 +107,20 @@ func validarNumeros(m *Modelo) error {
 	return nil
 }
 
-func version(b []byte) string {
+// versionDe calcula la versión sobre lo que define las predicciones. Generado
+// queda fuera: es un metadato de cuándo se escribió, no de qué predice.
+func versionDe(m *Modelo) (string, error) {
+	b, err := json.Marshal(struct {
+		Pesos       []float64         `json:"pesos"`
+		Esquema     *features.Esquema `json:"esquema"`
+		Umbral      float64           `json:"umbral"`
+		AjustePrior float64           `json:"ajuste_prior"`
+	}{m.Pesos, m.Esquema, m.Umbral, m.AjustePrior})
+	if err != nil {
+		return "", fmt.Errorf("modelo: %w", err)
+	}
 	h := sha256.Sum256(b)
-	return hex.EncodeToString(h[:6])
+	return hex.EncodeToString(h[:6]), nil
 }
 
 // Consulta es el cuerpo de POST /api/v1/predicciones. Usa los mismos campos y
@@ -130,6 +147,20 @@ type Prediccion struct {
 	Umbral                float64 `json:"umbral"`
 	DepartamentoModelo    string  `json:"departamento_modelo"`
 	VersionModelo         string  `json:"version_modelo"`
+	// Logit es z = b + Σ w_j·x_j; ProbabilidadPonderada = σ(Logit). Sesgo más
+	// los aportes, sumados en el orden de Contribuciones, dan Logit bit a bit
+	// (es la misma suma que hace el modelo, #67).
+	Logit          float64        `json:"logit"`
+	Sesgo          float64        `json:"sesgo"`
+	Contribuciones []Contribucion `json:"contribuciones"`
+}
+
+// Contribucion es el aporte de una variable al logit: Aporte = Peso·Valor.
+type Contribucion struct {
+	Variable string  `json:"variable"`
+	Valor    float64 `json:"valor"` // x_j ya transformada (estandarizada o 0/1)
+	Peso     float64 `json:"peso"`
+	Aporte   float64 `json:"aporte"`
 }
 
 // ErrConsulta marca los errores de validación (→ 400).
@@ -227,11 +258,20 @@ func (m *Modelo) prediccion(r ingest.Registro) Prediccion {
 	x := make([]float64, d)
 	m.Esquema.Llenar(r, x)
 	z := m.Pesos[d]
+	contribuciones := make([]Contribucion, d)
 	for j, v := range x {
-		z += m.Pesos[j] * v
+		// La conversión explícita redondea el producto (la especificación de Go
+		// permite fusionar x*y+z en una FMA): así Σ aportes reproduce z exacto.
+		aporte := float64(m.Pesos[j] * v)
+		if aporte == 0 {
+			aporte = 0 // -0 (peso negativo × 0) no cambia z, pero ensucia el JSON (PR-85 H3)
+		}
+		z += aporte
+		contribuciones[j] = Contribucion{Variable: m.Esquema.Nombres[j], Valor: v, Peso: m.Pesos[j], Aporte: aporte}
 	}
 	p := ml.Sigmoide(z)
 	pr := Prediccion{
+		Logit: z, Sesgo: m.Pesos[d], Contribuciones: contribuciones,
 		Riesgo:                ml.Calibrar(p, m.AjustePrior),
 		ProbabilidadPonderada: p,
 		Umbral:                m.Umbral,

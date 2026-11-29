@@ -20,6 +20,7 @@ spin/_spin_nvr.tmp
 # Frontend
 web/node_modules/
 web/dist/
+web/*.tsbuildinfo
 
 # Entorno y secretos
 .env
@@ -37,3 +38,6 @@ Thumbs.db
 
 # Informes en Word generados por cmd/word (y su plantilla): se entregan por el Aula Virtual
 entregables/
+
+# Paquetes de commits para revisión (docs/guias/jose-70.md)
+*.bundle

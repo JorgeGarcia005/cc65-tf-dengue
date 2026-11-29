@@ -1,0 +1,28 @@
+// Ciclo de vida de un nodo (UML 2.5, máquina de estados). Código:
+// cmd/node/main.go y (*Nodo).Servir en internal/cluster/nodo.go.
+// Fuente de docs/informe/tb2/fig/nodo.svg: make figuras.
+digraph nodo {
+  graph [style="rounded,filled", fillcolor="#3E6FA80D", color="#A9BBCF", fontcolor="#2D3B4E", rankdir=TB, fontname="Liberation Sans", fontsize=11, nodesep=0.5, ranksep=0.42, splines=polyline, pad=0.1]
+  node  [style="rounded,filled", fillcolor="#E8F0FB", color="#3E6FA8", fontcolor="#1F2A37", shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=10.5, penwidth=0.9, margin="0.14,0.06", height=0.4]
+  edge  [color="#5A6B7D", fontcolor="#3B4A5A", fontname="Liberation Sans", fontsize=10, penwidth=1.0, arrowsize=0.75, arrowhead=vee]
+
+  inicio [shape=circle, style=filled, fillcolor="#243447", color="#243447", label="", width=0.16, height=0.16, fixedsize=true]
+  fin    [shape=doublecircle, style=filled, fillcolor="#243447", color="#243447", label="", width=0.12, height=0.12, fixedsize=true]
+  conectando [label="Conectando\n(reintenta hasta -espera)"]
+  registrado [label="Registrado\n(envió «registro»: nombre, versión, workers)"]
+  cargando   [label="Cargando el shard\n(lee el archivo y verifica su huella)"]
+  listo      [label="Listo\n(espera órdenes)"]
+  calculando [label="Calculando\n(worker pool: un parcial por bloque)"]
+
+  inicio -> conectando
+  conectando -> registrado [label=" conexión TCP / «registro»"]
+  conectando -> fin [label=" plazo vencido / error"]
+  registrado -> cargando [label=" «asignacion»"]
+  cargando -> listo [label=" / «listo»"]
+  listo -> cargando [label=" «asignacion»\n (shard reasignado)"]
+  listo -> calculando [label=" «epoca»"]
+  calculando -> listo [label=" / «gradiente»"]
+  listo -> fin [label=" «fin»"]
+  listo -> conectando [label=" conexión perdida\n [quedan reconexiones]"]
+  calculando -> conectando [label=" conexión perdida"]
+}

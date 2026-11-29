@@ -2,7 +2,7 @@
   "info": {
     "name": "CC65 TF · API de riesgo de dengue",
     "_postman_id": "5b0f7a52-cc65-4d1e-9f3a-7a0c0de9e8a1",
-    "description": "Una petición por ruta de docs/api/openapi.yaml, con tests de estado y de tiempo < 100 ms (issue #30). Correr con el clúster en modo servicio (scripts/evidencia-api.sh deja la API en http://localhost:18080) o con Newman: npx newman run docs/api/cc65-tf.postman_collection.json --env-var base_url=http://localhost:18080 La predicción nueva usa una semana y una edad al azar (variables de colección), así la repetida sale de Redis. Entre dos corridas completas debe terminar el entrenamiento lanzado por la anterior (si no, el POST responde 409); se deja en 600 épocas para no reemplazar el modelo vigente por uno con menos épocas.",
+    "description": "Una petición por ruta de docs/api/openapi.yaml, con tests de estado y de tiempo < 100 ms (issue #30). Correr con el clúster en modo servicio (scripts/evidencia-api.sh deja la API en http://localhost:18080) o con Newman: npx newman run docs/api/cc65-tf.postman_collection.json --env-var base_url=http://localhost:18080 La predicción nueva usa una semana y una edad al azar (variables de colección), así la repetida sale de Redis. Entre dos corridas completas debe terminar el entrenamiento lanzado por la anterior (si no, el POST responde 409); se deja en 600 épocas para no reemplazar el modelo vigente por uno con menos épocas. Desde #61 las rutas exigen JWT: la petición Login guarda el token y la colección lo envía como Bearer; correo y clave son variables (la clave nunca se versiona: --env-var clave=…).",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -13,6 +13,30 @@
     {
       "key": "entrenamiento_id",
       "value": ""
+    },
+    {
+      "key": "correo",
+      "value": "admin@vigia.pe"
+    },
+    {
+      "key": "clave",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    },
+    {
+      "key": "origen",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "demo",
+      "value": "false"
+    },
+    {
+      "key": "nodo",
+      "value": "nodo-2"
     }
   ],
   "item": [
@@ -43,7 +67,91 @@
             "healthz"
           ]
         },
-        "description": ""
+        "description": "",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Login (JWT)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "// PBKDF2 con 600 000 iteraciones tarda a propósito (ADR-0007): el límite de 100 ms es de la predicción.",
+              "pm.test(\"responde en menos de 1 s\", function () { pm.expect(pm.response.responseTime).to.be.below(1000); });",
+              "pm.test(\"devuelve token, rol y vencimiento\", function () { const r = pm.response.json(); pm.expect(r.token).to.be.a(\"string\"); pm.expect([\"admin\", \"analista\"]).to.include(r.rol); pm.collectionVariables.set(\"token\", r.token); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"correo\": \"{{correo}}\", \"clave\": \"{{clave}}\"}"
+        },
+        "url": {
+          "raw": "{{base_url}}/api/v1/auth/login",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "auth",
+            "login"
+          ]
+        },
+        "description": "Define las variables correo y clave de la colección con la cuenta de admin de deploy/.env (las rutas del clúster y del entrenamiento son solo de admin; ADR-0007). Guarda el token en la variable token, que la colección envía como Authorization: Bearer en el resto de las peticiones (#61).",
+        "auth": {
+          "type": "noauth"
+        }
+      }
+    },
+    {
+      "name": "Modelo sin token (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401 sin Authorization\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"pide un token Bearer\", function () { pm.expect(pm.response.headers.get(\"WWW-Authenticate\")).to.include(\"Bearer\"); });",
+              "pm.test(\"responde en menos de 100 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(100); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/modelo",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "modelo"
+          ]
+        },
+        "description": "Las rutas /api/v1/*, salvo el login, exigen JWT (ADR-0007)."
       }
     },
     {
@@ -238,7 +346,9 @@
             "exec": [
               "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
               "pm.test(\"responde en menos de 100 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(100); });",
-              "pm.test(\"nodos es un arreglo\", function () { pm.expect(pm.response.json().nodos).to.be.an(\"array\"); });"
+              "pm.test(\"nodos es un arreglo\", function () { pm.expect(pm.response.json().nodos).to.be.an(\"array\"); });",
+              "// Auditoría TB2 B3: en Compose los nodos se llaman como su contenedor (os.Hostname); se toma el primero sano para «Cortar un nodo».",
+              "const sano = (pm.response.json().nodos || []).find(function (n) { return n.sano; }); if (sano) { pm.collectionVariables.set(\"nodo\", sano.nombre); }"
             ]
           }
         }
@@ -340,6 +450,197 @@
         },
         "description": ""
       }
+    },
+    {
+      "name": "Riesgo cruzado (mapa)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"responde en menos de 100 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(100); });",
+              "pm.test(\"cubo y prioridades\", function () { const r = pm.response.json(); pm.expect(r.version_esquema).to.eql(1); pm.expect(r.riesgo.celdas.length).to.be.above(0); pm.expect(r.prioridades.length).to.be.above(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept-Encoding",
+            "value": "gzip"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/riesgo",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "riesgo"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Evaluación experimental",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"responde en menos de 100 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(100); });",
+              "pm.test(\"métricas, ROC y escalabilidad\", function () { const r = pm.response.json(); pm.expect(r.auc_trapecio).to.be.above(0.5); pm.expect(r.roc.length).to.be.above(1); pm.expect(r.escalabilidad.mediciones.length).to.be.above(0); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept-Encoding",
+            "value": "gzip"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/evaluacion",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "evaluacion"
+          ]
+        },
+        "description": ""
+      }
+    },
+    {
+      "name": "Ticket del WebSocket (admin)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", function () { pm.response.to.have.status(200); });",
+              "pm.test(\"responde en menos de 100 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(100); });",
+              "pm.test(\"ticket de un solo uso que vence a los 30 s\", function () { const r = pm.response.json(); pm.expect(r.ticket).to.have.lengthOf(43); pm.expect(r.expira * 1000 - Date.now()).to.be.within(25000, 31000); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/ws/ticket",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ws",
+            "ticket"
+          ]
+        },
+        "description": "Solo admin. La SPA pasa el ticket en GET /api/v1/ws?ticket=… (el navegador no puede mandar Authorization en el handshake). ADR-0007, #65."
+      }
+    },
+    {
+      "name": "WebSocket sin ticket (401)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 401 sin ticket\", function () { pm.response.to.have.status(401); });",
+              "pm.test(\"responde en menos de 100 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(100); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": {
+          "type": "noauth"
+        },
+        "method": "GET",
+        "header": [
+          {
+            "key": "Origin",
+            "value": "{{origen}}"
+          }
+        ],
+        "url": {
+          "raw": "{{base_url}}/api/v1/ws",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "ws"
+          ]
+        },
+        "description": "Newman no hace el handshake de WebSocket: aquí se comprueba que sin ticket no se entra. El flujo completo (ticket → 101 → eventos) lo prueban TestWSOrigen* y TestServicioDemoCortarNodoPorLaAPI."
+      }
+    },
+    {
+      "name": "Cortar un nodo (solo con -demo)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const demo = pm.variables.get(\"demo\") === \"true\";",
+              "pm.test(demo ? \"HTTP 202 en modo demo\" : \"HTTP 404 sin -demo\", function () { pm.response.to.have.status(demo ? 202 : 404); });",
+              "pm.test(\"responde en menos de 100 ms\", function () { pm.expect(pm.response.responseTime).to.be.below(100); });"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{base_url}}/api/v1/demo/nodos/{{nodo}}/cortar",
+          "host": [
+            "{{base_url}}"
+          ],
+          "path": [
+            "api",
+            "v1",
+            "demo",
+            "nodos",
+            "{{nodo}}",
+            "cortar"
+          ]
+        },
+        "description": "Con DEMO=true corta la conexión del nodo (variable nodo) y el coordinador reasigna su shard; sin el modo demo la ruta no existe."
+      }
     }
-  ]
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  }
 }

@@ -1,0 +1,282 @@
+ Image cc65-tf Building 
+ Image cc65-tf-web Building 
+ Image cc65-tf Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 1.35kB done
+#1 DONE 0.0s
+
+#2 [web internal] load build definition from Dockerfile.web
+#2 transferring dockerfile: 1.68kB done
+#2 DONE 0.0s
+
+#3 [coordinator internal] load build definition from Dockerfile
+#3 transferring dockerfile: 1.46kB done
+#3 DONE 0.0s
+
+#4 [coordinator] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 ...
+
+#5 [auth] docker/dockerfile:pull token for registry-1.docker.io
+#5 DONE 0.0s
+
+#4 [coordinator] resolve image config for docker-image://docker.io/docker/dockerfile:1
+#4 DONE 1.2s
+
+#6 [coordinator] docker-image://docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183
+#6 resolve docker.io/docker/dockerfile:1@sha256:572cebbc2b15e6f84c077742952674889cb63cd5e9b80abdffcbe587b6f19183 0.0s done
+#6 CACHED
+
+#7 [web internal] load metadata for docker.io/library/node:22-bookworm-slim
+#7 ...
+
+#8 [auth] library/node:pull token for registry-1.docker.io
+#8 DONE 0.0s
+
+#9 [auth] library/golang:pull token for registry-1.docker.io
+#9 DONE 0.0s
+
+#10 [web internal] load metadata for gcr.io/distroless/static-debian12:nonroot
+#10 DONE 0.6s
+
+#7 [web internal] load metadata for docker.io/library/node:22-bookworm-slim
+#7 DONE 0.7s
+
+#11 [node internal] load metadata for docker.io/library/golang:1.24-bookworm
+#11 DONE 0.7s
+
+#12 [coordinator internal] load .dockerignore
+#12 transferring context: 246B done
+#12 DONE 0.0s
+
+#13 [web internal] load build context
+#13 DONE 0.0s
+
+#14 [node stage-2 1/3] FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+#14 resolve gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+#14 resolve gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab 0.1s done
+#14 DONE 0.1s
+
+#15 [node servidor 1/5] FROM docker.io/library/golang:1.24-bookworm@sha256:1a6d4452c65dea36aac2e2d606b01b4a029ec90cc1ae53890540ce6173ea77ac
+#15 resolve docker.io/library/golang:1.24-bookworm@sha256:1a6d4452c65dea36aac2e2d606b01b4a029ec90cc1ae53890540ce6173ea77ac 0.1s done
+#15 DONE 0.1s
+
+#16 [web front 1/6] FROM docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#16 resolve docker.io/library/node:22-bookworm-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb 0.1s done
+#16 DONE 0.1s
+
+#17 [coordinator internal] load build context
+#17 transferring context: 1.05MB 0.0s done
+#17 DONE 0.1s
+
+#18 [node construccion 3/8] COPY go.mod go.su[m] ./
+#18 CACHED
+
+#19 [node servidor 2/5] WORKDIR /src
+#19 CACHED
+
+#20 [node construccion 4/8] RUN go mod download
+#20 CACHED
+
+#13 [web internal] load build context
+#13 transferring context: 550.04kB 0.1s done
+#13 DONE 0.1s
+
+#21 [web front 2/6] WORKDIR /web
+#21 CACHED
+
+#22 [coordinator construccion 5/8] COPY cmd ./cmd
+#22 DONE 0.1s
+
+#23 [web front 3/6] COPY web/package.json web/package-lock.json ./
+#23 DONE 0.1s
+
+#24 [node construccion 6/8] COPY internal ./internal
+#24 DONE 0.1s
+
+#25 [coordinator construccion 7/8] COPY docs/api ./docs/api
+#25 DONE 0.1s
+
+#26 [node construccion 8/8] RUN --mount=type=cache,target=/root/.cache/go-build     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/ ./cmd/coordinator ./cmd/node
+#26 DONE 1.5s
+
+#27 [web front 4/6] RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+#27 3.143 
+#27 3.143 added 121 packages in 2s
+#27 ...
+
+#14 [node stage-2 1/3] FROM gcr.io/distroless/static-debian12:nonroot@sha256:afa5c872c891853ca7fcf1f12c3edb23f7eeef36189728842dd51042ff57f7ab
+#14 CACHED
+
+#27 [web front 4/6] RUN --mount=type=cache,target=/root/.npm npm ci --no-audit --no-fund
+#27 DONE 3.4s
+
+#28 [node stage-1 2/2] COPY --from=construccion /out/ /usr/local/bin/
+#28 DONE 0.2s
+
+#29 [web front 5/6] COPY web/ ./
+#29 DONE 0.1s
+
+#30 [node] exporting to image
+#30 exporting layers
+#30 exporting layers 0.5s done
+#30 exporting manifest sha256:ff1e069d6588286621338f0e065b4dc3be83b5ab3d099ae798f0cded982f5182 0.0s done
+#30 exporting config sha256:9d62f16caa3d0805d98f77829c80ce60c4c592efd60f6baf0594ff73a965adab 0.0s done
+#30 exporting attestation manifest sha256:64e047438e3c33c1892dc1514a998b4e0550f7256a23a6d4482fb133ff72a41f 0.0s done
+#30 exporting manifest list sha256:c4c4dd4ab050167845554f8d3dee342b1d1851b2a79aae70774d63569170f838 0.0s done
+#30 naming to docker.io/library/cc65-tf:latest 0.0s done
+#30 unpacking to docker.io/library/cc65-tf:latest
+#30 unpacking to docker.io/library/cc65-tf:latest 0.1s done
+#30 DONE 0.8s
+
+#31 [coordinator] exporting to image
+#31 exporting layers 0.5s done
+#31 exporting manifest sha256:09a9fcea34f61d29d40437c7430f7871ddbf0cc3e69f488fe7670af3d60a3bd9 0.0s done
+#31 exporting config sha256:0f3deb3bbf499b3466fe85e886224f5ff1d0836982c891e4eb274a80cb142980 0.0s done
+#31 exporting attestation manifest sha256:f475dc19c2e01c0ca7a21c6d9feda19a5c4e3f5685755c79136e606eb28148c8 0.0s done
+#31 exporting manifest list sha256:9653a387ac28a89321a9632075ff4fd5c6fabfa88304b1c0f6a765ac50511e8c 0.0s done
+#31 naming to docker.io/library/cc65-tf:latest done
+#31 unpacking to docker.io/library/cc65-tf:latest 0.1s done
+#31 DONE 0.8s
+
+#32 [web front 6/6] RUN npm run build
+#32 0.376 
+#32 0.376 > vigia@0.1.0 build
+#32 0.376 > tsc -b && vite build
+#32 0.376 
+#32 ...
+
+#33 [node] resolving provenance for metadata file
+#33 DONE 0.0s
+
+#34 [coordinator] resolving provenance for metadata file
+#34 DONE 0.0s
+
+#32 [web front 6/6] RUN npm run build
+#32 3.450 vite v8.3.8 building client environment for production...
+#32 3.464 transforming...
+#32 3.545 ✓ 62 modules transformed.
+#32 3.593 rendering chunks...
+#32 3.657 computing gzip size...
+#32 3.664 dist/index.html                                                      0.63 kB │ gzip:   0.37 kB
+#32 3.664 dist/assets/jetbrains-mono-cyrillic-ext-700-normal-D6iG63UR.woff2    1.15 kB
+#32 3.664 dist/assets/jetbrains-mono-cyrillic-ext-400-normal-C_uLvvQ5.woff2    1.16 kB
+#32 3.664 dist/assets/jetbrains-mono-cyrillic-ext-700-normal-iEXTdOVf.woff     1.72 kB
+#32 3.664 dist/assets/jetbrains-mono-cyrillic-ext-400-normal-Bh0R7Dhr.woff     1.74 kB
+#32 3.664 dist/assets/jetbrains-mono-vietnamese-400-normal-ByoDsISC.woff2      3.92 kB
+#32 3.664 dist/assets/jetbrains-mono-vietnamese-700-normal-k5PzE07T.woff2      3.99 kB
+#32 3.664 dist/assets/jetbrains-mono-greek-400-normal-C190GLew.woff2           4.22 kB
+#32 3.664 dist/assets/jetbrains-mono-greek-700-normal-C6CZE3T8.woff2           4.30 kB
+#32 3.664 dist/assets/jetbrains-mono-cyrillic-400-normal-BEIGL1Tu.woff2        5.32 kB
+#32 3.664 dist/assets/jetbrains-mono-cyrillic-700-normal-BWTpRfYl.woff2        5.33 kB
+#32 3.664 dist/assets/jetbrains-mono-vietnamese-400-normal-CqNFfHCs.woff       5.37 kB
+#32 3.664 dist/assets/jetbrains-mono-vietnamese-700-normal-BDLVIk2r.woff       5.45 kB
+#32 3.664 dist/assets/jetbrains-mono-greek-400-normal-B9oWc5Lo.woff            5.66 kB
+#32 3.664 dist/assets/jetbrains-mono-greek-700-normal-DEigVDxa.woff            5.69 kB
+#32 3.664 dist/assets/jetbrains-mono-cyrillic-400-normal-ugxPyKxw.woff         6.97 kB
+#32 3.664 dist/assets/jetbrains-mono-cyrillic-700-normal-CEoEElIJ.woff         7.01 kB
+#32 3.664 dist/assets/jetbrains-mono-latin-ext-400-normal-Bc8Ftmh3.woff2       7.33 kB
+#32 3.664 dist/assets/jetbrains-mono-latin-ext-700-normal-CZipNAKV.woff2       7.47 kB
+#32 3.664 dist/assets/instrument-serif-latin-ext-400-normal-CFCUzsTy.woff      9.86 kB
+#32 3.664 dist/assets/jetbrains-mono-latin-ext-400-normal-fXTG6kC5.woff       10.12 kB
+#32 3.664 dist/assets/jetbrains-mono-latin-ext-700-normal-CxPITLHs.woff       10.30 kB
+#32 3.664 dist/assets/instrument-serif-latin-ext-400-italic-D7-lnxEk.woff     10.50 kB
+#32 3.664 dist/assets/instrument-serif-latin-ext-400-normal-C2je3j2s.woff2    11.60 kB
+#32 3.664 dist/assets/instrument-serif-latin-ext-400-italic-C9HzH3YL.woff2    12.38 kB
+#32 3.664 dist/assets/instrument-serif-latin-400-normal-BVbkICAY.woff         18.33 kB
+#32 3.664 dist/assets/instrument-serif-latin-400-italic-u__WvvIK.woff         19.26 kB
+#32 3.664 dist/assets/instrument-serif-latin-400-normal-DnYpCC2O.woff2        21.03 kB
+#32 3.664 dist/assets/jetbrains-mono-latin-400-normal-V6pRDFza.woff2          21.16 kB
+#32 3.664 dist/assets/jetbrains-mono-latin-700-normal-BYuf6tUa.woff2          21.90 kB
+#32 3.664 dist/assets/instrument-serif-latin-400-italic-DKMiL14s.woff2        22.12 kB
+#32 3.664 dist/assets/jetbrains-mono-latin-400-normal-6-qcROiO.woff           27.49 kB
+#32 3.664 dist/assets/jetbrains-mono-latin-700-normal-D3wTyLJW.woff           28.20 kB
+#32 3.664 dist/assets/index-BsElINUi.css                                      22.23 kB │ gzip:   5.09 kB
+#32 3.664 dist/assets/index-hxBW3xpl.js                                      530.78 kB │ gzip: 179.18 kB
+#32 3.664 
+#32 3.665 [plugin builtin:vite-reporter] 
+#32 3.665 (!) Some chunks are larger than 500 kB after minification. Consider:
+#32 3.665 - Using dynamic import() to code-split the application
+#32 3.665 - Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+#32 3.665 - Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+#32 3.665 ✓ built in 214ms
+#32 3.685 npm notice
+#32 3.685 npm notice New major version of npm available! 10.9.9 -> 12.2.3
+#32 3.685 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#32 3.685 npm notice To update run: npm install -g npm@12.2.3
+#32 3.685 npm notice
+#32 DONE 3.7s
+
+#35 [web servidor 3/5] COPY go.mod go.su[m] ./
+#35 CACHED
+
+#36 [web servidor 4/5] COPY cmd/web ./cmd/web
+#36 CACHED
+
+#37 [web stage-2 2/3] COPY --from=servidor /out/web /usr/local/bin/web
+#37 CACHED
+
+#19 [web servidor 2/5] WORKDIR /src
+#19 CACHED
+
+#38 [web servidor 5/5] RUN --mount=type=cache,target=/root/.cache/go-build     CGO_ENABLED=0 GOOS=linux go build -trimpath -ldflags="-s -w" -o /out/web ./cmd/web
+#38 CACHED
+
+#39 [web stage-2 3/3] COPY --from=front /web/dist /web
+#39 CACHED
+
+#40 [web] exporting to image
+#40 exporting layers done
+#40 exporting manifest sha256:27f6d70cad1662e8f4ffc8abcd72322891fc35175daac1a5d0f01c2aef7061eb done
+#40 exporting config sha256:dca66d935339546b662312e561cf60510554238c36ac8d9e94e847fa1476bee3 done
+#40 exporting attestation manifest sha256:55a8a0c3d1039591ce07d7822b8fb4c3515d361db00c9e18229b618b577332cd
+#40 exporting attestation manifest sha256:55a8a0c3d1039591ce07d7822b8fb4c3515d361db00c9e18229b618b577332cd 0.0s done
+#40 exporting manifest list sha256:e573cd328ce6ad6eecd43a2e9f46c641e4c476d3c259f14c4998e19ace8e29ba 0.0s done
+#40 naming to docker.io/library/cc65-tf-web:latest done
+#40 unpacking to docker.io/library/cc65-tf-web:latest 0.0s done
+#40 DONE 0.1s
+
+#41 [web] resolving provenance for metadata file
+#41 DONE 0.0s
+ Image cc65-tf-web Built 
+ Image cc65-tf Built 
+ Image cc65-tf Built 
+ Network cc65-tf_cluster Creating 
+ Network cc65-tf_cluster Creating 
+ Network cc65-tf_default Creating 
+ Network cc65-tf_default Creating 
+ Network cc65-tf_cluster Created 
+ Network cc65-tf_cluster Created 
+ Container cc65-tf-redis-1 Creating 
+ Container cc65-tf-mongo-1 Creating 
+ Network cc65-tf_default Created 
+ Network cc65-tf_default Created 
+ Container cc65-tf-mongo-1 Created 
+ Container cc65-tf-redis-1 Created 
+ Container cc65-tf-coordinator-1 Creating 
+ Container cc65-tf-coordinator-1 Created 
+ Container cc65-tf-node-3 Creating 
+ Container cc65-tf-web-1 Creating 
+ Container cc65-tf-node-2 Creating 
+ Container cc65-tf-node-1 Creating 
+ Container cc65-tf-node-2 Created 
+ Container cc65-tf-node-3 Created 
+ Container cc65-tf-web-1 Created 
+ Container cc65-tf-node-1 Created 
+ Container cc65-tf-redis-1 Starting 
+ Container cc65-tf-mongo-1 Starting 
+ Container cc65-tf-redis-1 Started 
+ Container cc65-tf-redis-1 Waiting 
+ Container cc65-tf-mongo-1 Started 
+ Container cc65-tf-mongo-1 Waiting 
+ Container cc65-tf-redis-1 Healthy 
+ Container cc65-tf-mongo-1 Healthy 
+ Container cc65-tf-coordinator-1 Starting 
+ Container cc65-tf-coordinator-1 Started 
+ Container cc65-tf-web-1 Starting 
+ Container cc65-tf-node-1 Starting 
+ Container cc65-tf-web-1 Started 
+ Container cc65-tf-node-1 Started 
+ Container cc65-tf-node-2 Starting 
+ Container cc65-tf-node-2 Started 
+ Container cc65-tf-node-3 Starting 
+ Container cc65-tf-node-3 Started 

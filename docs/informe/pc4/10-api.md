@@ -42,18 +42,31 @@ tumbar el proceso:
 <!-- generado:fuente:internal/api/api.go#(*Servidor).Handler -->
 ```go
 // internal/api/api.go
-// Handler arma el mux con los middlewares.
+// Handler arma la cadena de ADR-0007, de afuera hacia adentro: recuperar →
+// cabeceras de seguridad → CORS → Opciones.Middleware → mux → autenticación
+// y rol de la ruta → handler. La autenticación va por ruta (después de que el
+// mux la elige) para que cada una aplique su propio modo.
 func (s *Servidor) Handler() http.Handler {
 	mux := http.NewServeMux()
 	for _, r := range Rutas() {
+		if r.SoloDemo && s.op.Demo == nil {
+			continue // sin -demo la ruta no existe: 404 del mux
+		}
 		manejar := r.manejar
-		mux.HandleFunc(r.Metodo+" "+r.Ruta, func(w http.ResponseWriter, req *http.Request) { manejar(s, w, req) })
+		var h http.Handler = http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) { manejar(s, w, req) })
+		switch r.Modo {
+		case Bearer:
+			h = s.proteger(h, r.Roles)
+		case Ticket:
+			h = s.conTicket(h, r.Roles)
+		}
+		mux.Handle(r.Metodo+" "+r.Ruta, h)
 	}
 	var h http.Handler = mux
 	for i := len(s.op.Middleware) - 1; i >= 0; i-- {
 		h = s.op.Middleware[i](h)
 	}
-	return s.recuperar(h)
+	return s.recuperar(cabecerasSeguridad(s.cors(h)))
 }
 ```
 <!-- /generado -->
@@ -94,9 +107,12 @@ func (s *Servidor) predecir(w http.ResponseWriter, r *http.Request) {
 			s.op.Log("api: caché no disponible al leer: %v", err)
 		}
 		var p Prediccion
-		if ok && json.Unmarshal(b, &p) == nil {
+		// Una entrada guardada antes de #67 no trae contribuciones: se recalcula
+		// y se reemplaza, en vez de servirla incompleta.
+		if ok && json.Unmarshal(b, &p) == nil && len(p.Contribuciones) > 0 {
 			w.Header().Set("X-Cache", "HIT")
 			responderBytes(w, http.StatusOK, b)
+			s.latencias.anotar(time.Since(inicio), true)
 			s.registrar(registroDe(cn, p, true, inicio))
 			return
 		}
@@ -118,6 +134,7 @@ func (s *Servidor) predecir(w http.ResponseWriter, r *http.Request) {
 		w.Header().Set("X-Cache", "MISS")
 	}
 	responderBytes(w, http.StatusOK, b)
+	s.latencias.anotar(time.Since(inicio), false)
 	s.registrar(registroDe(cn, p, false, inicio))
 }
 ```
@@ -134,11 +151,20 @@ func (m *Modelo) prediccion(r ingest.Registro) Prediccion {
 	x := make([]float64, d)
 	m.Esquema.Llenar(r, x)
 	z := m.Pesos[d]
+	contribuciones := make([]Contribucion, d)
 	for j, v := range x {
-		z += m.Pesos[j] * v
+		// La conversión explícita redondea el producto (la especificación de Go
+		// permite fusionar x*y+z en una FMA): así Σ aportes reproduce z exacto.
+		aporte := float64(m.Pesos[j] * v)
+		if aporte == 0 {
+			aporte = 0 // -0 (peso negativo × 0) no cambia z, pero ensucia el JSON (PR-85 H3)
+		}
+		z += aporte
+		contribuciones[j] = Contribucion{Variable: m.Esquema.Nombres[j], Valor: v, Peso: m.Pesos[j], Aporte: aporte}
 	}
 	p := ml.Sigmoide(z)
 	pr := Prediccion{
+		Logit: z, Sesgo: m.Pesos[d], Contribuciones: contribuciones,
 		Riesgo:                ml.Calibrar(p, m.AjustePrior),
 		ProbabilidadPonderada: p,
 		Umbral:                m.Umbral,

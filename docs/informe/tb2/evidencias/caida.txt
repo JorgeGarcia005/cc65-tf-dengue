@@ -1,0 +1,37 @@
+# evidencia: caida — Caída de un nodo a mitad del entrenamiento
+# fecha: 2026-11-28 01:58:23 -0500
+# máquina: deez (Linux x86_64)
+# commit: 32ee6a1 (feature/70-evidencias)
+
+-- bash scripts/prueba-caida.sh (log completo en caida.log)
+ Container cc65-tf-node-1 Creating 
+ Container cc65-tf-node-2 Created 
+ Container cc65-tf-node-1 Created 
+ Container cc65-tf-node-3 Created 
+ Container cc65-tf-mongo-1 Starting 
+ Container cc65-tf-redis-1 Starting 
+ Container cc65-tf-coordinator-1 Starting 
+ Container cc65-tf-mongo-1 Started 
+ Container cc65-tf-redis-1 Started 
+ Container cc65-tf-coordinator-1 Started 
+ Container cc65-tf-node-1 Starting 
+ Container cc65-tf-node-1 Started 
+ Container cc65-tf-node-2 Starting 
+ Container cc65-tf-node-2 Started 
+ Container cc65-tf-node-3 Starting 
+ Container cc65-tf-node-3 Started 
+== Esperando a la época 50
+== docker kill /cc65-tf-node-1
+== Esperando al coordinador
+2026/11/28 06:58:29 nodo 33135b549c32 registrado desde 172.20.0.6:57166 (16 workers)
+2026/11/28 06:58:29 nodo bf7107bf2210 registrado desde 172.20.0.5:40178 (16 workers)
+2026/11/28 06:58:29 nodo 7948e0b8699e registrado desde 172.20.0.7:38188 (16 workers)
+2026/11/28 06:58:31 época 128: nodo bf7107bf2210 descartado: conexión perdida: EOF
+2026/11/28 06:58:31 época 128: shard 1 reasignado a 33135b549c32
+2026/11/28 06:58:38 entrenamiento distribuido: 600 épocas en 9.6 s (15.9 ms/época), pérdida 0.693147 → 0.670065, 1 reasignaciones
+2026/11/28 06:59:34 verificado: pesos e historia idénticos bit a bit al secuencial (55.1 s)
+2026/11/28 06:59:34 escrito /reports/entrenamiento_cluster.json
+OK: cayó /cc65-tf-node-1 en la época 50 o después, su shard se reasignó en la misma época
+    y los pesos finales son idénticos bit a bit a los del entrenamiento secuencial.
+    Reporte: reports/entrenamiento_cluster.json
+# resultado: OK
