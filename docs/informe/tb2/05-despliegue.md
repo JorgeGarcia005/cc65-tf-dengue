@@ -611,6 +611,8 @@ Tabla: Scripts del repositorio {#tab:scripts}
 | `scripts/prueba-caida.sh` | Levanta el clúster, mata un nodo a mitad del entrenamiento y exige que el coordinador reasigne su shard y que los pesos sean idénticos bit a bit al secuencial |
 | `scripts/evidencia-api.sh` | Levanta el modo servicio con secretos de un solo uso, inicia sesión y prueba la API desde el anfitrión con JWT |
 | `scripts/evidencia-bd.sh` | Comprueba en MongoDB y Redis la cadena completa de un entrenamiento: modelo, entrenamiento, predicciones y claves en caché |
+| `scripts/evidencias-tb2.sh` | Ejecuta cada paso de la guía de evidencias de la TB2 y guarda su salida en `docs/informe/tb2/evidencias/` con una cabecera (fecha, máquina y commit) y, solo si el paso salió bien, la línea final `# resultado: OK`; `cmd/word` incrusta esas evidencias en el informe |
+| `scripts/paso70.sh` | Revisa en orden los pasos de la guía de evidencias y se detiene en el primero que no está hecho: un paso cuenta solo si su evidencia salió bien y es posterior a la del paso anterior. Solo lee |
 | `scripts/revalidar.sh` | Regenera en la máquina actual perfil, limpieza, gold y entrenamiento, los compara campo por campo con los reportes versionados y exige pesos idénticos con 1 y 16 workers |
 | `spin/verificar.sh` | Verifica el modelo Promela del protocolo y sus mutantes con Spin |
 | `scripts/figuras.sh` | Dibuja los diagramas UML del informe |
