@@ -1,0 +1,112 @@
+# evidencia: pruebas — Pruebas de Go (-race) y de la SPA
+# fecha: 2026-11-28 20:32:10 -0500
+# máquina: deez (Linux x86_64)
+# commit: 2be7089 (feature/70-evidencias)
+
+-- go test -race ./... (requiere gcc: en WSL)
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/benchapi	6.123s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/benchmark	7.245s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/coordinator	4.241s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/entrenar	1.016s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/evaluacion	1.438s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/gold	1.193s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/informe	2.945s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/node	1.400s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/revalidar	1.015s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/seguridad	25.500s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/usuarios	2.415s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/web	1.038s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/cmd/word	6.903s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/almacen	1.022s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/almacen/mongo	4.101s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/api	15.234s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/auth	7.271s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/cluster	6.007s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/cluster/protocolo	3.356s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/estadistica	1.037s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/evaluacion	1.756s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/features	1.016s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/gold	1.060s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/ingest	3.709s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/maquina	1.023s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/ml	7.745s
+ok  	github.com/JorgeGarcia005/cc65-tf-dengue/internal/ws	1.786s
+-- SPA: tipos y tests (Vitest)
+
+ RUN  v5.1.1 /home/master/cc65-tf-dengue/web
+
+ ✓ src/pruebas/mapaVivo.test.ts (7 tests) 8ms
+ ✓ src/pruebas/cliente.test.ts (5 tests) 14ms
+ ✓ src/pruebas/metricasNodo.test.ts (12 tests) 12ms
+ ✓ src/pruebas/replica.test.ts (8 tests) 11ms
+ ✓ src/pruebas/estado.test.ts (22 tests) 21ms
+ ✓ src/pruebas/ws.test.ts (10 tests) 12ms
+ ✓ src/pruebas/inicio.test.tsx (12 tests) 469ms
+ ✓ src/pruebas/mapa.test.tsx (19 tests) 611ms
+ ✓ src/pruebas/prediccion.test.tsx (14 tests) 979ms
+ ✓ src/pruebas/evaluacion.test.tsx (36 tests) 1029ms
+ ✓ src/pruebas/app.test.tsx (25 tests) 1304ms
+stderr | src/pruebas/admin.test.tsx > panel admin: revisión PR-87 > un ticket vacío no abre el WebSocket
+An update to Admin inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Admin inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Admin inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+stderr | src/pruebas/admin.test.tsx > panel admin: revisión PR-87 > un ticket vacío no abre el WebSocket
+An update to Admin inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+An update to Admin inside a test was not wrapped in act(...).
+
+When testing, code that causes React state updates should be wrapped into act(...):
+
+act(() => {
+  /* fire events that update state */
+});
+/* assert on the output */
+
+This ensures that you're testing the behavior the user would see in the browser. Learn more at https://react.dev/link/wrap-tests-with-act
+
+ ✓ src/pruebas/admin.test.tsx (16 tests) 2882ms
+   ✓ panel admin: revisión PR-87 (5)
+     ✓ una réplica terminada en «modelo» no pide GET /modelo, no pinta sello ni arrastra «/ N» 2098ms
+
+ Test Files  12 passed (12)
+      Tests  186 passed (186)
+   Start at  20:32:44
+   Duration  4.40s (environment 42%, tests 33%, transform 10%, setup 9%, import 5%, worker 1%)
+
+# resultado: OK

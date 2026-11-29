@@ -151,17 +151,17 @@ La ejecución de la Parte A en Docker, con el archivo real, está en la sección
 <!-- generado:archivo:reports/limpieza.json -->
 ```json
 {
-  "generado": "2026-10-24T16:00:59-05:00",
+  "generado": "2026-11-28T06:53:23Z",
   "entrada": "vigilancia_dengue_2000_2025.csv",
   "sha256_entrada": "7865e8b2f5a7aef1e8dce159444891f2c2e59b311d574f28c55aaca5a9abb8ba",
   "silver": "data/silver/dengue.csv",
   "sha256_silver": "192f2824eb06a158f02776011f524598d850b3e6b505114dbe159778926888f7",
-  "workers": 2,
+  "workers": 16,
   "bloques": 113,
-  "seg_lectura_disco": 0.062576747,
-  "seg_limpieza_secuencial": 0.891695105,
-  "seg_limpieza_concurrente": 0.478711038,
-  "speedup": 1.8627001138837331,
+  "seg_lectura_disco": 0.07344245,
+  "seg_limpieza_secuencial": 0.798230062,
+  "seg_limpieza_concurrente": 0.236016954,
+  "speedup": 3.3820878054379095,
   "silver_concurrente_igual_al_secuencial": true,
   "limpieza": {
     "filas_entrada": 1065274,
@@ -203,7 +203,7 @@ La ejecución de la Parte A en Docker, con el archivo real, está en la sección
 ```
 <!-- /generado -->
 
-Los campos que sustentan esta sección son `limpieza.descartadas_por_regla` (@tab:reglas), `filas_entrada`, `filas_salida` y `filas_identicas_conservadas` (sección 7.1 y @tab:capas) y `silver_concurrente_igual_al_secuencial`: `true` significa que el silver de <!--v:.S.L.Workers-->2<!--/v--> workers tiene la misma huella SHA-256 que el de uno.
+Los campos que sustentan esta sección son `limpieza.descartadas_por_regla` (@tab:reglas), `filas_entrada`, `filas_salida` y `filas_identicas_conservadas` (sección 7.1 y @tab:capas) y `silver_concurrente_igual_al_secuencial`: `true` significa que el silver de <!--v:.S.L.Workers-->16<!--/v--> workers tiene la misma huella SHA-256 que el de uno.
 
 ## 7.6 Rendimiento secuencial y concurrente, y punto de equilibrio
 

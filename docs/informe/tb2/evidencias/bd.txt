@@ -1,0 +1,19 @@
+# evidencia: bd — Cadena del entrenamiento en MongoDB y Redis
+# fecha: 2026-11-28 02:07:54 -0500
+# máquina: deez (Linux x86_64)
+# commit: 32ee6a1 (feature/70-evidencias)
+
+== MongoDB (cc65_dengue)
+-- modelos: 12 documentos; índices {"_id":1}, {"publicado":-1}, {"entrenamientos.id":1}
+-- entrenamientos: 11 documentos; índices {"_id":1}, {"inicio":-1}, {"estado":1}
+-- predicciones: 9395 documentos; índices {"_id":1}, {"fecha":-1} TTL 7776000s, {"version_modelo":1,"consulta.departamento":1}
+-- usuarios: 2 documentos; índices {"_id":1}
+-- usuarios por rol: admin 1, analista 1; claves guardadas como hash PBKDF2-SHA256: 2 de 2
+== Cadena del entrenamiento ent-20261128T070352-b77aa7d4aea135ae
+   estado terminado, 600/600 épocas, pérdida final 0.6700654760947148, 3 nodos, 0 reasignaciones
+   modelo 8caf13037075 publicado 2026-11-28T07:04:01.922Z
+   predicciones con esa versión: 2131 (500 desde la caché)
+== Redis
+   claves pred:8caf13037075:*: 2032; pred:8caf13037075:CUSCO:2013:44:38:M con TTL 86297 s
+OK: cadena completa para la versión 8caf13037075
+# resultado: OK

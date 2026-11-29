@@ -1,5 +1,5 @@
 {
-  "generado": "2026-11-05T03:44:39-05:00",
+  "generado": "2026-11-28T06:53:33Z",
   "workers": 16,
   "epocas": 600,
   "tasa_aprendizaje": 2,
@@ -10,8 +10,8 @@
   "filas_test": 190819,
   "variables": 31,
   "gradiente_pool_igual_al_secuencial": true,
-  "seg_entrenamiento": 3.8333456999999997,
-  "seg_por_epoca": 0.0063889095,
+  "seg_entrenamiento": 6.95609927,
+  "seg_por_epoca": 0.011593498783333333,
   "perdida_por_epoca": [
     0.6931471805600504,
     0.6863137620874651,

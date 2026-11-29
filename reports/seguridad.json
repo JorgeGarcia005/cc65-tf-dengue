@@ -1,0 +1,176 @@
+{
+  "generado": "2026-11-28T20:34:05-05:00",
+  "url": "http://localhost:8080",
+  "origen_spa": "http://localhost:8081",
+  "casos": [
+    {
+      "caso": "login correcto",
+      "peticion": "POST /api/v1/auth/login (admin y analista)",
+      "esperado": "200 con token",
+      "obtenido": "200 con token",
+      "ok": true
+    },
+    {
+      "caso": "sin token",
+      "peticion": "GET /api/v1/modelo",
+      "esperado": "401",
+      "obtenido": "401",
+      "ok": true
+    },
+    {
+      "caso": "token mal formado",
+      "peticion": "GET /api/v1/modelo (Bearer abc)",
+      "esperado": "401",
+      "obtenido": "401",
+      "ok": true
+    },
+    {
+      "caso": "firma alterada",
+      "peticion": "GET /api/v1/modelo (firma cambiada)",
+      "esperado": "401",
+      "obtenido": "401",
+      "ok": true
+    },
+    {
+      "caso": "token vencido",
+      "peticion": "GET /api/v1/modelo (exp en el pasado)",
+      "esperado": "401",
+      "obtenido": "401",
+      "ok": true
+    },
+    {
+      "caso": "token de otro secreto",
+      "peticion": "GET /api/v1/modelo (firmado con otra clave)",
+      "esperado": "401",
+      "obtenido": "401",
+      "ok": true
+    },
+    {
+      "caso": "analista con token válido",
+      "peticion": "GET /api/v1/modelo (analista)",
+      "esperado": "200",
+      "obtenido": "200",
+      "ok": true
+    },
+    {
+      "caso": "rol ajeno: clúster",
+      "peticion": "GET /api/v1/cluster (analista)",
+      "esperado": "403",
+      "obtenido": "403",
+      "ok": true
+    },
+    {
+      "caso": "rol ajeno: entrenamientos",
+      "peticion": "POST /api/v1/entrenamientos (analista)",
+      "esperado": "403",
+      "obtenido": "403",
+      "ok": true
+    },
+    {
+      "caso": "rol ajeno: ticket WS",
+      "peticion": "POST /api/v1/ws/ticket (analista)",
+      "esperado": "403",
+      "obtenido": "403",
+      "ok": true
+    },
+    {
+      "caso": "admin en el clúster",
+      "peticion": "GET /api/v1/cluster (admin)",
+      "esperado": "200",
+      "obtenido": "200",
+      "ok": true
+    },
+    {
+      "caso": "CORS: origen de la SPA",
+      "peticion": "OPTIONS /api/v1/predicciones (Origin SPA)",
+      "esperado": "Allow-Origin = http://localhost:8081",
+      "obtenido": "Allow-Origin = http://localhost:8081",
+      "ok": true
+    },
+    {
+      "caso": "CORS: origen ajeno",
+      "peticion": "OPTIONS /api/v1/predicciones (Origin ajeno)",
+      "esperado": "sin Allow-Origin",
+      "obtenido": "Allow-Origin = (ninguna)",
+      "ok": true
+    },
+    {
+      "caso": "cabecera nosniff",
+      "peticion": "GET /api/v1/modelo",
+      "esperado": "X-Content-Type-Options: nosniff",
+      "obtenido": "X-Content-Type-Options: nosniff",
+      "ok": true
+    },
+    {
+      "caso": "login sin caché",
+      "peticion": "POST /api/v1/auth/login",
+      "esperado": "Cache-Control: no-store",
+      "obtenido": "Cache-Control: no-store",
+      "ok": true
+    },
+    {
+      "caso": "CSP de la SPA",
+      "peticion": "GET http://localhost:8081/",
+      "esperado": "200 con default-src 'self', sin unsafe-*",
+      "obtenido": "200, default-src 'self'; script-src 'self'; style-src 'self'; …",
+      "ok": true
+    },
+    {
+      "caso": "WS sin ticket",
+      "peticion": "GET /api/v1/ws (Origin SPA)",
+      "esperado": "401",
+      "obtenido": "401",
+      "ok": true
+    },
+    {
+      "caso": "WS de un origen ajeno",
+      "peticion": "GET /api/v1/ws?ticket=… (Origin ajeno)",
+      "esperado": "403",
+      "obtenido": "403",
+      "ok": true
+    },
+    {
+      "caso": "WS con ticket válido",
+      "peticion": "GET /api/v1/ws?ticket=… (Origin SPA)",
+      "esperado": "101",
+      "obtenido": "101",
+      "ok": true
+    },
+    {
+      "caso": "WS: ticket reutilizado",
+      "peticion": "el mismo ticket por segunda vez",
+      "esperado": "401",
+      "obtenido": "401",
+      "ok": true
+    },
+    {
+      "caso": "cuerpo demasiado grande",
+      "peticion": "POST /api/v1/predicciones de 70 KB",
+      "esperado": "413",
+      "obtenido": "413",
+      "ok": true
+    },
+    {
+      "caso": "login fallido genérico",
+      "peticion": "clave errada y correo inexistente",
+      "esperado": "401 y el mismo cuerpo",
+      "obtenido": "401 y 401, cuerpos iguales",
+      "ok": true
+    },
+    {
+      "caso": "límite de intentos",
+      "peticion": "logins fallidos seguidos desde la misma IP",
+      "esperado": "429 con Retry-After",
+      "obtenido": "429 tras 6 intentos, Retry-After 60",
+      "ok": true
+    },
+    {
+      "caso": "login tras la ventana",
+      "peticion": "POST /api/v1/auth/login (admin) al vencer Retry-After",
+      "esperado": "200",
+      "obtenido": "200",
+      "ok": true
+    }
+  ],
+  "todos_ok": true
+}

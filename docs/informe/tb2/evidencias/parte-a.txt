@@ -1,0 +1,44 @@
+# evidencia: parte-a — Parte A en Docker: loader → gold → entrenar
+# fecha: 2026-11-28 01:53:01 -0500
+# máquina: deez (Linux x86_64)
+# commit: 32ee6a1 (feature/70-evidencias)
+
+-- construcción de la imagen cc65-tf-datos (salida en parte-a.log)
+-- docker compose --profile datos up entrenar (loader → gold → entrenar)
+
+-- loader (código de salida: 0; últimas líneas de su log)
+2026/11/28 06:53:23 escrito reports/limpieza.json
+entrada:   1065274 filas
+silver:    1065260 filas (14 descartadas, 85 con comillas reparadas, 0 ubigeos corregidos, 148787 filas idénticas conservadas)
+  - edad mayor a 110 años                                   14
+positivos: 120601 (11.32 %)
+tiempo:    0.798 s secuencial · 0.236 s con 16 workers (3.38x) · lectura de disco 0.073 s
+
+-- gold (código de salida: 0; últimas líneas de su log)
+silver:  1065260 filas (0.29 s, 16 workers); excluidas por año < 2011: 109144
+train:   765297 filas, 12.55 % positivos · test: 190819 filas, 12.58 % positivos
+gold:    31 variables, 187 bloques de 4096 filas, 3 shards en data/gold
+
+-- entrenar (código de salida: 0; últimas líneas de su log)
+train: 765297 filas · test: 190819 filas · 31 variables · pesos de clase +3.985 / −0.572
+entrenamiento: 600 épocas en 7.0 s (11.6 ms/época, 16 workers); pérdida 0.6931 → 0.6701
+test: AUC 0.6221 · recall 0.619 · precisión 0.170 · F1 0.266 · exactitud 0.571
+variables más influyentes:
+  depto_ayacucho               peso -0.909 · razón de odds 0.40
+  depto_cusco                  peso -0.763 · razón de odds 0.47
+  depto_madre_de_dios          peso +0.716 · razón de odds 2.05
+  depto_loreto                 peso +0.640 · razón de odds 1.90
+  depto_san_martin             peso +0.631 · razón de odds 1.88
+  depto_ucayali                peso +0.572 · razón de odds 1.77
+  depto_ica                    peso -0.385 · razón de odds 0.68
+  depto_lima                   peso -0.338 · razón de odds 0.71
+
+-- archivos generados
+-rw-r--r-- 1 master master      2265 Nov 28 01:53 data/gold/modelo.json
+-rw-r--r-- 1 master master  65011748 Nov 28 01:53 data/gold/shard_0.bin
+-rw-r--r-- 1 master master  65011748 Nov 28 01:53 data/gold/shard_1.bin
+-rw-r--r-- 1 master master  65892644 Nov 28 01:53 data/gold/shard_2.bin
+-rw-r--r-- 1 master master  48849700 Nov 28 01:53 data/gold/test.bin
+-rw-r--r-- 1 master master 195916068 Nov 28 01:53 data/gold/train.bin
+-rw-r--r-- 1 master master  54380938 Nov 28 01:53 data/silver/dengue.csv
+# resultado: OK

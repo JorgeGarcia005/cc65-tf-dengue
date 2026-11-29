@@ -1,0 +1,9 @@
+# evidencia: evaluacion — Evaluación del modelo en el conjunto de prueba
+# fecha: 2026-11-28 02:13:38 -0500
+# máquina: deez (Linux x86_64)
+# commit: 32ee6a1 (feature/70-evidencias)
+
+reports/evaluacion.json: 190819 filas de test · AUC 0.6221 · Brier 0.1078 · 6224 celdas · top: PIURA semana 20 adulto_30_59 (161.9 casos esperados)
+versión del modelo en la API: 8caf13037075
+versión evaluada (reports/evaluacion.json): 8caf13037075
+# resultado: OK

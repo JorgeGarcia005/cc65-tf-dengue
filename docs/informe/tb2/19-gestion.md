@@ -80,13 +80,13 @@ Dos Pull Requests de la TB2 se integraron sin veredicto del juez, solo con revis
 
 ## 19.4 Participación
 
-El equipo comenzó con tres integrantes; desde el 27/11/2026 son Jorge García y José Villanueva, porque el tercer integrante se retiró del curso (el enunciado admite equipos de dos a tres).
+El equipo comenzó con tres integrantes; desde la PC3 son Jorge García y José Villanueva, porque el tercer integrante se retiró del curso (el enunciado admite equipos de dos a tres).
 
 Tabla: Responsabilidades de cada integrante {#tab:participacion}
 
 | Integrante | Responsabilidades principales |
 |---|---|
 | Jorge Rolando García Roca | Coordinación del proyecto y de los agentes; revisión y aprobación de los Pull Requests; arquitectura, clúster, API y SPA; informe |
-| José Javier Villanueva Aramburú | Ejecución de las mediciones y de las evidencias en la máquina de referencia; pruebas de punta a punta y capturas; armado y revisión del documento final del informe |
+| José Javier Villanueva Aramburú | Protocolo coordinador–nodos verificado con Spin; benchmark de speedup con el gold real y revalidación bit a bit en su máquina; API REST con OpenAPI, y MongoDB y Redis; vistas de evaluación y del panel de administración en vivo de la SPA; mediciones, evidencias, pruebas de punta a punta y capturas en la máquina de referencia; armado y revisión del documento final del informe |
 
 Nota: Elaboración propia. Los commits de cada integrante se ven en la evidencia de la sección 19.1; el reporte de participación se entrega en un archivo aparte (Anexo F).

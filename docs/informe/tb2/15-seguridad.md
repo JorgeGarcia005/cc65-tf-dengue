@@ -322,11 +322,32 @@ Tabla: Controles de seguridad probados desde fuera contra el sistema en ejecuci�
 
 | # | Caso | Petición | Esperado | Obtenido | Cumple |
 |---:|---|---|---|---|:---:|
-| — | Se genera en el paso 13 de la guía de #70 | — | — | — | — |
+| 1 | login correcto | POST /api/v1/auth/login (admin y analista) | 200 con token | 200 con token | sí |
+| 2 | sin token | GET /api/v1/modelo | 401 | 401 | sí |
+| 3 | token mal formado | GET /api/v1/modelo (Bearer abc) | 401 | 401 | sí |
+| 4 | firma alterada | GET /api/v1/modelo (firma cambiada) | 401 | 401 | sí |
+| 5 | token vencido | GET /api/v1/modelo (exp en el pasado) | 401 | 401 | sí |
+| 6 | token de otro secreto | GET /api/v1/modelo (firmado con otra clave) | 401 | 401 | sí |
+| 7 | analista con token válido | GET /api/v1/modelo (analista) | 200 | 200 | sí |
+| 8 | rol ajeno: clúster | GET /api/v1/cluster (analista) | 403 | 403 | sí |
+| 9 | rol ajeno: entrenamientos | POST /api/v1/entrenamientos (analista) | 403 | 403 | sí |
+| 10 | rol ajeno: ticket WS | POST /api/v1/ws/ticket (analista) | 403 | 403 | sí |
+| 11 | admin en el clúster | GET /api/v1/cluster (admin) | 200 | 200 | sí |
+| 12 | CORS: origen de la SPA | OPTIONS /api/v1/predicciones (Origin SPA) | Allow-Origin = http://localhost:8081 | Allow-Origin = http://localhost:8081 | sí |
+| 13 | CORS: origen ajeno | OPTIONS /api/v1/predicciones (Origin ajeno) | sin Allow-Origin | Allow-Origin = (ninguna) | sí |
+| 14 | cabecera nosniff | GET /api/v1/modelo | X-Content-Type-Options: nosniff | X-Content-Type-Options: nosniff | sí |
+| 15 | login sin caché | POST /api/v1/auth/login | Cache-Control: no-store | Cache-Control: no-store | sí |
+| 16 | CSP de la SPA | GET http://localhost:8081/ | 200 con default-src 'self', sin unsafe-* | 200, default-src 'self'; script-src 'self'; style-src 'self'; … | sí |
+| 17 | WS sin ticket | GET /api/v1/ws (Origin SPA) | 401 | 401 | sí |
+| 18 | WS de un origen ajeno | GET /api/v1/ws?ticket=… (Origin ajeno) | 403 | 403 | sí |
+| 19 | WS con ticket válido | GET /api/v1/ws?ticket=… (Origin SPA) | 101 | 101 | sí |
+| 20 | WS: ticket reutilizado | el mismo ticket por segunda vez | 401 | 401 | sí |
+| 21 | cuerpo demasiado grande | POST /api/v1/predicciones de 70 KB | 413 | 413 | sí |
+| 22 | login fallido genérico | clave errada y correo inexistente | 401 y el mismo cuerpo | 401 y 401, cuerpos iguales | sí |
+| 23 | límite de intentos | logins fallidos seguidos desde la misma IP | 429 con Retry-After | 429 tras 6 intentos, Retry-After 60 | sí |
+| 24 | login tras la ventana | POST /api/v1/auth/login (admin) al vencer Retry-After | 200 | 200 | sí |
 
-Nota: Falta `reports/seguridad.json`; `cmd/informe` completa esta tabla al regenerar el informe.
-
-<!-- falta: reports/seguridad.json -->
+Nota: `go run ./cmd/seguridad` contra la API en `http://localhost:8080`, con la SPA en `http://localhost:8081` como origen permitido; generado el 2026-11-28T20:34:05-05:00. Todos los casos cumplen: sí. Fuente: `reports/seguridad.json`.
 <!-- /generado -->
 
 <!-- evidencia: evidencias/seguridad.txt -->

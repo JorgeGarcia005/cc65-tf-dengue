@@ -21,10 +21,10 @@ Tabla: Latencia de POST /api/v1/predicciones con JWT, medida en el cliente {#tab
 
 | Corrida | Peticiones | Errores | HIT / MISS | Peticiones por segundo | p50 (ms) | p95 (ms) | p99 (ms) | Máx. (ms) | p95 < 100 ms |
 |---|---:|---:|---|---:|---:|---:|---:|---:|:---:|
-| Caché fría (consultas distintas) | 2 000 | 0 | 0 / 2 000 | 6 530 | 2,28 | 3,89 | 4,64 | 6,42 | sí |
-| Caché caliente (en Redis) | 2 000 | 0 | 2 000 / 0 | 8 153 | 1,76 | 3,09 | 3,89 | 6,76 | sí |
+| Caché fría (consultas distintas) | 2 000 | 0 | 0 / 2 000 | 6 734 | 2,16 | 4,09 | 5,20 | 7,34 | sí |
+| Caché caliente (en Redis) | 2 000 | 0 | 2 000 / 0 | 8 076 | 1,74 | 3,60 | 4,61 | 8,00 | sí |
 
-Nota: `go run ./cmd/benchapi -exigir-p95 100ms` con 16 clientes concurrentes contra el sistema en Docker Compose (windows/amd64), con un JWT del analista en cada petición; modelo `5cb7a4120775`. La latencia va desde que el cliente envía la petición hasta que lee la respuesta completa. Fuente: `reports/bench_api_jorge-pc_jwt.json`.
+Nota: `go run ./cmd/benchapi -exigir-p95 100ms` con 16 clientes concurrentes contra el sistema en Docker Compose (linux/amd64), con un JWT del analista en cada petición; modelo `8caf13037075`. La latencia va desde que el cliente envía la petición hasta que lee la respuesta completa. Fuente: `reports/bench_api_deez_jwt.json`.
 <!-- /generado -->
 
 **Análisis.** En las dos corridas el p95 queda muy por debajo del límite, incluso con el JWT verificado en cada petición. La caché caliente es más rápida porque evita el cálculo del modelo y la escritura en Redis, pero la diferencia es pequeña: el cálculo de una predicción es un producto escalar de unas decenas de variables, así que el tiempo lo dominan la red local y el protocolo HTTP. Esto significa que el sistema cumple el requisito aunque Redis no esté disponible, porque la API calcula igual cuando la caché no responde dentro de su presupuesto (sección 12.1).

@@ -1,0 +1,48 @@
+{
+  "generado": "2026-11-28T02:06:12-05:00",
+  "maquina": "deez",
+  "so": "linux/amd64",
+  "cpus_cliente": 16,
+  "url": "http://localhost:8080",
+  "autenticacion": "jwt",
+  "version_modelo": "8caf13037075",
+  "concurrencia": 16,
+  "semilla": 1795849572111020384,
+  "limite_p95_ms": 100,
+  "corridas": [
+    {
+      "nombre": "fria",
+      "descripcion": "consultas distintas: calcula el modelo y guarda en la caché",
+      "peticiones": 2000,
+      "errores": 0,
+      "cache_hits": 0,
+      "cache_misses": 2000,
+      "seg_total": 0.297010263,
+      "rps": 6733.774044703634,
+      "media_ms": 2.2874412044999985,
+      "p50_ms": 2.158908,
+      "p95_ms": 4.085618,
+      "p99_ms": 5.203835,
+      "max_ms": 7.342372,
+      "con_cache": true,
+      "cumple_limite": true
+    },
+    {
+      "nombre": "caliente",
+      "descripcion": "las mismas consultas, ya en la caché",
+      "peticiones": 2000,
+      "errores": 0,
+      "cache_hits": 2000,
+      "cache_misses": 0,
+      "seg_total": 0.247654812,
+      "rps": 8075.756670538669,
+      "media_ms": 1.8803759785000007,
+      "p50_ms": 1.737882,
+      "p95_ms": 3.601993,
+      "p99_ms": 4.609331,
+      "max_ms": 7.998725,
+      "con_cache": true,
+      "cumple_limite": true
+    }
+  ]
+}
