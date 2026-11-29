@@ -644,3 +644,15 @@ Las salidas siguientes se guardaron con `scripts/evidencias-tb2.sh` en la máqui
 **Sistema completo (paso 4).** `docker compose ps` muestra los siete contenedores; MongoDB y Redis en estado `healthy`, que es lo que espera el coordinador antes de arrancar. El log del coordinador sigue el orden de la @fig:estados-coordinador: la API responde antes de que lleguen los nodos y acepta entrenamientos cuando se registran todos.
 
 <!-- evidencia: evidencias/servicio.txt -->
+
+**El despliegue en pantalla.** Las tres capturas siguientes muestran el mismo arranque del paso 4 tal como lo ve quien opera el sistema. En la terminal de WSL (@fig:despliegue-terminal), `up --build -d` construye las tres imágenes propias, crea la red y el volumen y arranca los contenedores en el orden de `depends_on`: primero MongoDB y Redis, después el coordinador, que espera a que las dos bases estén `healthy`, y al final los nodos y la SPA; `docker compose ps` confirma los siete contenedores en ejecución.
+
+<!-- captura: Arranque del sistema completo en la terminal: docker compose up --build -d y docker compose ps {#fig:despliegue-terminal} [capturas/m-despliegue-terminal.png] -->
+
+En Docker Desktop (@fig:despliegue-docker-desktop), los siete contenedores aparecen agrupados bajo el proyecto `cc65-tf`, con su imagen, su estado y los dos únicos puertos publicados en el anfitrión: el de la API y el de la SPA. Los nodos, MongoDB y Redis no publican puertos: solo son accesibles dentro de la red interna `cluster`, como se describió en la sección 5.4.
+
+<!-- captura: Los siete contenedores del sistema en Docker Desktop {#fig:despliegue-docker-desktop} [capturas/m-despliegue-docker-desktop.png] -->
+
+El log del coordinador (@fig:despliegue-logs) muestra la secuencia de la @fig:estados-coordinador: conecta MongoDB y Redis, siembra las cuentas, carga los shards y el modelo vigente, abre la API, y recién cuando se registran los tres nodos anuncia que acepta entrenamientos. Lo que inicia un entrenamiento en este modo es el `POST /api/v1/entrenamientos` del administrador, no el registro de los nodos.
+
+<!-- captura: Log de arranque del coordinador hasta el registro de los nodos {#fig:despliegue-logs} [capturas/m-despliegue-logs.png] -->
