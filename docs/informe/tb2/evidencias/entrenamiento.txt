@@ -1,0 +1,23 @@
+# evidencia: entrenamiento — Entrenamiento distribuido lanzado por la API
+# fecha: 2026-11-28 23:22:00 -0500
+# máquina: deez (Linux x86_64)
+# commit: 73a6b51 (feature/70-evidencias)
+
+login admin: token recibido (no se muestra)
+-- POST /api/v1/entrenamientos (mismos parámetros que el modelo inicial)
+HTTP/1.1 202 Accepted
+Cache-Control: no-store
+Content-Type: application/json; charset=utf-8
+Location: /api/v1/entrenamientos/ent-20261129T042200-89c42d4cd99ed53a
+Referrer-Policy: no-referrer
+Vary: Origin
+X-Content-Type-Options: nosniff
+Date: Sun, 29 Nov 2026 04:22:00 GMT
+Content-Length: 212
+
+{"id":"ent-20261129T042200-89c42d4cd99ed53a","estado":"en_curso","epocas":600,"tasa":2,"lambda":0.0001,"epoca":0,"perdida":0,"historia":[],"nodos":[],"reasignaciones":0,"inicio":"2026-11-29T04:22:00.464805425Z"}
+-- GET /api/v1/entrenamientos/ent-20261129T042200-89c42d4cd99ed53a (sin la historia de la pérdida)
+{"id":"ent-20261129T042200-89c42d4cd99ed53a","estado":"terminado","epocas":600,"tasa":2,"lambda":0.0001,"epoca":600,"perdida":0.6700654760947148,"historia":[…],"nodos":[{"nombre":"b97c58143b1c","remoto":"172.19.0.7:33280","workers":16,"sano":true,"carga":1,"metricas":{"epoca":600,"shards":1,"calculo_ms":4.938,"latencia_ms":6.13,"red_ms":1.192,"uso_cpu":0.40975597407857434}},{"nombre":"4cc2fc5e767a","remoto":"172.19.0.6:40046","workers":16,"sano":true,"carga":1,"metricas":{"epoca":600,"shards":1,"calculo_ms":6.538,"latencia_ms":7.477,"red_ms":0.939,"uso_cpu":0.3099762924441725}},{"nombre":"b2ea69f329fa","remoto":"172.19.0.5:55124","workers":16,"sano":true,"carga":1,"metricas":{"epoca":600,"shards":1,"calculo_ms":7.152,"latencia_ms":8.068,"red_ms":0.916,"uso_cpu":0.28648454977628635}}],"reasignaciones":0,"inicio":"2026-11-29T04:22:00.464805425Z","fin":"2026-11-29T04:22:05.926197865Z","version_modelo":"8caf13037075"}
+
+version_modelo publicada: 8caf13037075
+# resultado: OK

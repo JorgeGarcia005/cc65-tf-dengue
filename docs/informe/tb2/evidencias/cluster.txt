@@ -1,0 +1,28 @@
+# evidencia: cluster — Entrenamiento único en el clúster con VERIFICAR=true
+# fecha: 2026-11-28 01:54:35 -0500
+# máquina: deez (Linux x86_64)
+# commit: 32ee6a1 (feature/70-evidencias)
+
+-- NODOS=3 VERIFICAR=true docker compose up --exit-code-from coordinator (log completo en cluster.log)
+-- log del coordinador
+2026/11/28 06:54:42 coordinador escuchando en [::]:9000; espera 3 nodos
+2026/11/28 06:54:42 3 shards, 765297 filas, 31 variables, 187 bloques de 4096 filas
+2026/11/28 06:54:42 nodo e0cbe4242da1 registrado desde 172.20.0.5:39988 (16 workers)
+2026/11/28 06:54:42 nodo be63680e4a25 registrado desde 172.20.0.6:38506 (16 workers)
+2026/11/28 06:54:43 nodo 95a1035f481b registrado desde 172.20.0.7:45876 (16 workers)
+2026/11/28 06:54:43 época 0: pérdida 0.693147
+2026/11/28 06:54:44 época 50: pérdida 0.672691
+2026/11/28 06:54:44 época 100: pérdida 0.671137
+2026/11/28 06:54:45 época 150: pérdida 0.670640
+2026/11/28 06:54:46 época 200: pérdida 0.670411
+2026/11/28 06:54:47 época 250: pérdida 0.670284
+2026/11/28 06:54:48 época 300: pérdida 0.670206
+2026/11/28 06:54:48 época 350: pérdida 0.670156
+2026/11/28 06:54:49 época 400: pérdida 0.670123
+2026/11/28 06:54:50 época 450: pérdida 0.670101
+2026/11/28 06:54:50 época 500: pérdida 0.670085
+2026/11/28 06:54:51 época 550: pérdida 0.670074
+2026/11/28 06:54:52 entrenamiento distribuido: 600 épocas en 9.0 s (15.0 ms/época), pérdida 0.693147 → 0.670065, 0 reasignaciones
+2026/11/28 06:55:39 verificado: pesos e historia idénticos bit a bit al secuencial (47.3 s)
+2026/11/28 06:55:39 escrito /reports/entrenamiento_cluster.json
+# resultado: OK

@@ -1,0 +1,15 @@
+# evidencia: benchapi — Latencia de la API con JWT (cmd/benchapi)
+# fecha: 2026-11-28 23:22:06 -0500
+# máquina: deez (Linux x86_64)
+# commit: 73a6b51 (feature/70-evidencias)
+
+2026/11/28 23:22:06 sesión iniciada como analista@vigia.pe
+2026/11/28 23:22:06 calentando 16 conexiones
+2026/11/28 23:22:06 corrida fría: 2000 consultas distintas, 16 clientes
+2026/11/28 23:22:06 corrida caliente: 2000 peticiones sobre 32 consultas en caché
+API http://localhost:8080 · modelo 8caf13037075 · 16 clientes · linux/amd64
+corrida      pet.    err.      RPS   p50 ms   p95 ms   p99 ms   máx ms    HIT   MISS
+fria         2000       0    14702     1.00     1.62     2.07     2.70      0   2000  p95 < 100 ms: true
+caliente     2000       0    15533     0.90     1.71     2.03     2.58   2000      0  p95 < 100 ms: true
+2026/11/28 23:22:07 escrito reports/bench_api_deez_jwt.json
+# resultado: OK

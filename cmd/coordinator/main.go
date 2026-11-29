@@ -12,20 +12,25 @@
 package main
 
 import (
+	"cmp"
 	"context"
 	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
+	"io/fs"
 	"log"
 	"math"
 	"net"
 	"os"
 	"os/signal"
 	"path/filepath"
+	"strconv"
 	"syscall"
 	"time"
 
+	"github.com/JorgeGarcia005/cc65-tf-dengue/internal/almacen"
+	"github.com/JorgeGarcia005/cc65-tf-dengue/internal/api"
 	"github.com/JorgeGarcia005/cc65-tf-dengue/internal/cluster"
 	"github.com/JorgeGarcia005/cc65-tf-dengue/internal/gold"
 	"github.com/JorgeGarcia005/cc65-tf-dengue/internal/ml"
@@ -42,6 +47,18 @@ type opciones struct {
 	verificar bool
 	tRegistro time.Duration
 	tEpoca    time.Duration
+	// evaluacion es reports/evaluacion.json para GET /api/v1/riesgo y
+	// /api/v1/evaluacion (modo servicio); vacío = esas rutas dan 503.
+	evaluacion []byte
+	// origenes es la lista blanca de CORS de la API (-cors / $CORS_ORIGENES).
+	origenes []string
+	// demo habilita el corte de nodos y ritmo_ms en la API (-demo / $DEMO, #65).
+	demo bool
+	// observador recibe los eventos del clúster (el hub del WebSocket).
+	observador func(cluster.Evento)
+	// grabar, si no es nil, recibe además cada evento para el .jsonl de
+	// -eventos (#69: el modo réplica del panel admin lo reproduce sin clúster).
+	grabar func(cluster.Evento)
 }
 
 // reporte usa las mismas claves que reports/entrenamiento.json para épocas,
@@ -88,15 +105,38 @@ func main() {
 	uriMongo := flag.String("mongo", os.Getenv("MONGO_URI"), "modo servicio: URI de MongoDB (vacío = en memoria; por defecto $MONGO_URI)")
 	baseMongo := flag.String("base", "cc65_dengue", "modo servicio: base de datos de MongoDB")
 	dirRedis := flag.String("redis", os.Getenv("REDIS_ADDR"), "modo servicio: host:puerto de Redis (vacío = sin caché; por defecto $REDIS_ADDR)")
+	rutaEval := flag.String("evaluacion", os.Getenv("EVALUACION"), "modo servicio: reports/evaluacion.json para /api/v1/riesgo y /api/v1/evaluacion (por defecto $EVALUACION)")
+	demoEnv, errDemo := strconv.ParseBool(cmp.Or(os.Getenv("DEMO"), "false"))
+	flag.BoolVar(&op.demo, "demo", demoEnv, "modo servicio: habilita POST /api/v1/demo/nodos/{nombre}/cortar y ritmo_ms (por defecto $DEMO)")
+	rutaEventos := flag.String("eventos", os.Getenv("EVENTOS"), "graba cada evento del clúster en este .jsonl (p. ej. reports/eventos_demo.jsonl) para el modo réplica del panel admin; vacío = no graba (por defecto $EVENTOS)")
+	cors := flag.String("cors", os.Getenv("CORS_ORIGENES"), "modo servicio: orígenes del navegador permitidos, separados por coma (p. ej. http://localhost:8081; por defecto $CORS_ORIGENES)")
 	flag.Parse()
+	if errDemo != nil {
+		log.Fatalf("DEMO=%q: use true o false", os.Getenv("DEMO"))
+	}
 
 	ln, err := net.Listen("tcp", *escucha)
 	if err != nil {
 		log.Fatal(err)
 	}
 	log.Printf("coordinador escuchando en %s; espera %d nodos", ln.Addr(), op.nodos)
+	cerrarEventos, err := abrirEventos(*rutaEventos, &op, log.Printf)
+	if err != nil {
+		log.Fatal(err)
+	}
 	if *dirAPI != "" {
-		if err := servicio(ln, *dirAPI, *rutaModelo, *uriMongo, *baseMongo, *dirRedis, op); err != nil {
+		if op.evaluacion, err = leerEvaluacion(*rutaEval, log.Printf); err != nil {
+			log.Fatal(err)
+		}
+		if op.origenes, err = api.ParsearOrigenes(*cors); err != nil {
+			log.Fatal(err)
+		}
+		if len(op.origenes) == 0 {
+			log.Printf("sin -cors / CORS_ORIGENES: el navegador solo puede usar la API desde su propio origen")
+		}
+		err := servicio(ln, *dirAPI, *rutaModelo, *uriMongo, *baseMongo, *dirRedis, op)
+		cerrarEventos() // antes de log.Fatal: el .jsonl queda completo aunque el servicio falle
+		if err != nil {
 			log.Fatal(err)
 		}
 		return
@@ -112,6 +152,7 @@ func main() {
 		signal.Ignore(syscall.SIGTERM)
 		return nil
 	})
+	cerrarEventos()
 	if err != nil {
 		log.Fatal(err)
 	}
@@ -130,6 +171,16 @@ func servicio(ln net.Listener, dir, rutaModelo, uriMongo, baseMongo, dirRedis st
 		return err
 	}
 	defer cerrarBD() // después de ejecutarAPI, que ya cerró el servidor
+	if bd.Almacen == nil {
+		bd.Almacen = almacen.NuevaMemoria() // la siembra y la API comparten el mismo almacén
+	}
+	ctxSeg, cancelarSeg := context.WithTimeout(context.Background(), plazoConexionBD)
+	bd.Firmador, err = prepararSeguridad(ctxSeg, bd.Almacen, os.Getenv, log.Printf)
+	cancelarSeg()
+	if err != nil {
+		ln.Close()
+		return err
+	}
 	lnHTTP, err := net.Listen("tcp", dir)
 	if err != nil {
 		ln.Close()
@@ -208,7 +259,7 @@ func prepararCluster(ln net.Listener, op opciones, logf func(string, ...any)) (*
 	logf("%d shards, %d filas, %d variables, %d bloques de %d filas", len(shards), len(y), d, bloques, tam)
 	c, err := cluster.Nuevo(ln, cluster.Opciones{
 		Shards: shards, D: d, Config: cfg,
-		TimeoutRegistro: op.tRegistro, TimeoutEpoca: op.tEpoca, Log: logf,
+		TimeoutRegistro: op.tRegistro, TimeoutEpoca: op.tEpoca, Log: logf, Observador: op.observador,
 	})
 	if err != nil {
 		ln.Close()
@@ -298,4 +349,28 @@ func escribirJSON(ruta string, v any) error {
 		return err
 	}
 	return os.WriteFile(ruta, append(b, '\n'), 0o644)
+}
+
+// leerEvaluacion carga reports/evaluacion.json si existe. Si no existe, la API
+// arranca igual y sus dos rutas responden 503 (la evaluación se genera aparte
+// con go run ./cmd/evaluacion y no debe impedir predecir ni entrenar). Un
+// archivo que existe pero está vacío es un error: es un reporte roto.
+func leerEvaluacion(ruta string, logf func(string, ...any)) ([]byte, error) {
+	if ruta == "" {
+		logf("sin -evaluacion: /api/v1/riesgo y /api/v1/evaluacion responden 503")
+		return nil, nil
+	}
+	b, err := os.ReadFile(ruta)
+	if errors.Is(err, fs.ErrNotExist) {
+		logf("evaluación no disponible (%s no existe): /api/v1/riesgo y /api/v1/evaluacion responden 503", ruta)
+		return nil, nil
+	}
+	if err != nil {
+		return nil, fmt.Errorf("evaluación: %w", err)
+	}
+	if len(b) == 0 {
+		return nil, fmt.Errorf("evaluación: %s está vacío; vuelva a generarlo con go run ./cmd/evaluacion", ruta)
+	}
+	logf("evaluación cargada de %s (%d bytes)", ruta, len(b))
+	return b, nil
 }

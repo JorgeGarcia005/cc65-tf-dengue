@@ -1,0 +1,57 @@
+// Máquina de estados (UML 2.5) del coordinador en sus dos modos de arranque.
+// Fuente de docs/informe/tb2/fig/estados_coordinador.svg: make figuras.
+// Transiciones: evento [guarda] / acción. Código: cmd/coordinator/main.go y api.go;
+// el 409 y el estado «fallido», en internal/api/api.go y entrenamientos.go.
+digraph estados_coordinador {
+  graph [style="rounded,filled", fillcolor="#3E6FA80D", color="#A9BBCF", fontcolor="#2D3B4E", rankdir=TB, fontname="Liberation Sans", fontsize=11, nodesep=0.45, ranksep=0.42,
+         splines=polyline, pad=0.1, newrank=true]
+  node  [style="rounded,filled", fillcolor="#E8F0FB", color="#3E6FA8", fontcolor="#1F2A37", shape=box, style="rounded,filled", fontname="Liberation Sans", fontsize=10.5, penwidth=0.9, margin="0.14,0.06", height=0.4]
+  edge  [color="#5A6B7D", fontcolor="#3B4A5A", fontname="Liberation Sans", fontsize=10, penwidth=1.0, arrowsize=0.75, arrowhead=vee]
+
+  inicio [shape=circle, style=filled, fillcolor="#243447", color="#243447", label="", width=0.16, height=0.16, fixedsize=true]
+  cargando [label="Iniciando\n(lee los flags, escucha TCP :9000)"]
+  inicio -> cargando [label=" arranque del contenedor"]
+
+  subgraph cluster_unico {
+    label="Modo entrenamiento único (API vacía)"; labeljust=l; fontsize=11; penwidth=1.0
+    u_carga    [label="Cargando los shards"]
+    u_espera   [label="Esperando nodos"]
+    u_carga -> u_espera
+    u_entrena  [label="Entrenando\n(EPOCAS épocas)"]
+    u_verifica [label="Verificando contra\nel secuencial"]
+    u_escribe  [label="Escribiendo el reporte"]
+    u_fin      [shape=doublecircle, style=filled, fillcolor="#243447", color="#243447", label="", width=0.12, height=0.12, fixedsize=true]
+    u_espera -> u_entrena [label=" N nodos registrados"]
+    u_entrena -> u_verifica [label=" fin [VERIFICAR=true]"]
+    u_entrena -> u_escribe [label=" fin [VERIFICAR=false]"]
+    u_verifica -> u_escribe [label=" [pesos idénticos\n bit a bit]"]
+    u_escribe -> u_fin [label=" / «fin» a los nodos"]
+    u_error    [fillcolor="#FBE4E1", color="#B4473B", label="Termina con error\n(log.Fatal)"]
+    u_espera -> u_error [label=" plazo de registro\n vencido"]
+    u_entrena -> u_error [label=" no queda ningún\n nodo sano"]
+    u_verifica -> u_error [label=" [pesos distintos]\n / guarda el reporte"]
+    u_error -> u_fin
+  }
+
+  subgraph cluster_servicio {
+    label="Modo servicio (API=:8080): la API responde desde el arranque"; labeljust=l; fontsize=11; penwidth=1.0
+    s_prep    [label="Preparando: modelo inicial, MongoDB,\nRedis, cuentas y shards; abre la API"]
+    s_espera  [label="Esperando nodos"]
+    s_prep -> s_espera
+    s_listo   [label="Listo\n(acepta entrenamientos)"]
+    s_entrena [label="Entrenando\n(parámetros del pedido)"]
+    s_fin     [shape=doublecircle, style=filled, fillcolor="#243447", color="#243447", label="", width=0.12, height=0.12, fixedsize=true]
+    s_espera -> s_listo [label=" N nodos registrados"]
+    s_listo -> s_entrena [label=" POST /api/v1/entrenamientos\n [rol admin]"]
+    s_entrena -> s_listo [label=" fin / publica el modelo,\n guarda en MongoDB"]
+    s_listo -> s_fin [label=" SIGTERM / «fin»\n a los nodos"]
+    s_sinnodos [fillcolor="#FBE4E1", color="#B4473B", label="Sin nodos\n(la API responde, pero no entrena)"]
+    s_espera -> s_sinnodos [label=" plazo de registro\n vencido"]
+    s_sinnodos -> s_fin [label=" SIGTERM"]
+    s_entrena -> s_entrena [label=" POST /api/v1/entrenamientos\n / 409 Conflict"]
+    s_entrena -> s_listo [label=" error / estado «fallido»,\n no publica el modelo"]
+  }
+
+  cargando -> u_carga [label=" [-api vacío]"]
+  cargando -> s_prep [label=" [-api=:8080]"]
+}

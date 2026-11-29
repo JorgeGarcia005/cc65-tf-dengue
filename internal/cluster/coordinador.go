@@ -30,6 +30,11 @@ type Opciones struct {
 	TimeoutEnvio time.Duration
 	// Log recibe los sucesos del clúster (registros, descartes, reasignaciones).
 	Log func(formato string, args ...any)
+	// Observador recibe cada Evento del protocolo (#64), en orden, desde el
+	// bucle de épocas. No debe bloquear (ws.Hub y Grabador encolan sin
+	// esperar) ni guardar el slice de un evento para modificarlo: recibe copias,
+	// así que no puede cambiar el resultado numérico.
+	Observador func(Evento)
 }
 
 // EstadoNodo es la vista pública de un nodo.
@@ -40,6 +45,26 @@ type EstadoNodo struct {
 	Sano    bool   `json:"sano"`
 	Carga   int    `json:"carga"`            // shards asignados
 	Motivo  string `json:"motivo,omitempty"` // por qué se descartó
+	// Metricas son las de la última época que calculó el nodo (#91, panel
+	// admin: «uso CPU, latencia, número de nodos, logs»). nil hasta su primera época.
+	Metricas *MetricasNodo `json:"metricas,omitempty"`
+}
+
+// MetricasNodo resume la última época en que un nodo calculó al menos un shard.
+// LatenciaMs va de que el coordinador empieza a enviar la primera tarea de la
+// época al nodo hasta que recibe su último gradiente; CalculoMs es lo que el
+// nodo dice que tardó en calcular; RedMs, la diferencia (red, JSON y cola).
+// UsoCPU es la CPU del proceso del nodo durante el cálculo sobre la capacidad
+// de sus workers (0..1); nil si el nodo no la informa (p. ej. fuera de Linux).
+type MetricasNodo struct {
+	// Epoca cuenta desde 1 (las épocas ya cerradas, como Estado.Epocas); los
+	// eventos llevan la época en curso desde 0 (Evento.Epoca).
+	Epoca      int      `json:"epoca"`
+	Shards     int      `json:"shards"`
+	CalculoMs  float64  `json:"calculo_ms"`
+	LatenciaMs float64  `json:"latencia_ms"`
+	RedMs      float64  `json:"red_ms"`
+	UsoCPU     *float64 `json:"uso_cpu,omitempty"`
 }
 
 // Estado es una copia del estado del entrenamiento para la API.
@@ -58,7 +83,8 @@ type nodo struct {
 	conn    *protocolo.Conexion
 	sano    bool
 	motivo  string
-	cargado map[int]bool // shards que el nodo confirmó con `listo`
+	cargado map[int]bool  // shards que el nodo confirmó con `listo`
+	met     *MetricasNodo // última época que calculó (#91)
 }
 
 // evento es lo que una goroutine lectora le entrega al bucle de épocas.
@@ -109,9 +135,17 @@ type Coordinador struct {
 	epoca     int
 	reasign   int
 	fallo     error
+	terminado bool // Terminar ya avisó el fin exitoso
 
 	calcNodo map[int]int64 // µs de cómputo de la época en curso, por nodo
 	calcSuma int64         // y la suma de todos los shards
+	// Métricas del panel admin (#91), por nodo y época: cuándo se le envió la
+	// primera tarea, cuándo llegó su último gradiente, cuántos shards hizo y
+	// cuánta CPU informó (cpuNodo < 0: algún shard sin dato).
+	envioNodo  map[int]time.Time
+	ultimoNodo map[int]time.Time
+	shardsNodo map[int]int
+	cpuNodo    map[int]int64
 
 	muEstado sync.RWMutex
 	estado   Estado
@@ -119,6 +153,7 @@ type Coordinador struct {
 
 	muConns sync.Mutex
 	conns   map[int]*protocolo.Conexion // todas las abiertas, para Cerrar
+	nombres map[int]string              // nombre registrado de cada conexión abierta, para CortarNodo
 	// bytes de las conexiones ya cerradas, para que Tiempos no los pierda
 	bytesEnvCerradas, bytesRecCerradas int64
 }
@@ -154,20 +189,25 @@ func Nuevo(ln net.Listener, op Opciones) (*Coordinador, error) {
 		op.Log = func(string, ...any) {}
 	}
 	c := &Coordinador{
-		op:        op,
-		ln:        ln,
-		bloques:   bloques,
-		eventos:   make(chan evento),
-		hecho:     make(chan struct{}),
-		porID:     map[int]int{},
-		calcNodo:  map[int]int64{},
-		duenio:    make([]int, len(op.Shards)),
-		asignado:  make([]bool, len(op.Shards)),
-		listo:     make([]bool, len(op.Shards)),
-		enviado:   make([]bool, len(op.Shards)),
-		vence:     make([]time.Time, len(op.Shards)),
-		parciales: make([]ml.Parcial, bloques),
-		conns:     map[int]*protocolo.Conexion{},
+		op:         op,
+		ln:         ln,
+		bloques:    bloques,
+		eventos:    make(chan evento),
+		hecho:      make(chan struct{}),
+		porID:      map[int]int{},
+		calcNodo:   map[int]int64{},
+		envioNodo:  map[int]time.Time{},
+		ultimoNodo: map[int]time.Time{},
+		shardsNodo: map[int]int{},
+		cpuNodo:    map[int]int64{},
+		duenio:     make([]int, len(op.Shards)),
+		asignado:   make([]bool, len(op.Shards)),
+		listo:      make([]bool, len(op.Shards)),
+		enviado:    make([]bool, len(op.Shards)),
+		vence:      make([]time.Time, len(op.Shards)),
+		parciales:  make([]ml.Parcial, bloques),
+		conns:      map[int]*protocolo.Conexion{},
+		nombres:    map[int]string{},
 	}
 	for s := range c.duenio {
 		c.duenio[s] = -1
@@ -208,6 +248,7 @@ func (c *Coordinador) leer(id int, pc *protocolo.Conexion) {
 		c.bytesEnvCerradas += e
 		c.bytesRecCerradas += r
 		delete(c.conns, id)
+		delete(c.nombres, id)
 		c.muConns.Unlock()
 	}()
 	m, err := pc.Recibir(c.op.TimeoutRegistro)
@@ -215,6 +256,9 @@ func (c *Coordinador) leer(id int, pc *protocolo.Conexion) {
 		c.op.Log("conexión de %s rechazada: registro inválido (%s): %v", pc.Remoto(), m.Tipo, err)
 		return
 	}
+	c.muConns.Lock()
+	c.nombres[id] = m.Nodo
+	c.muConns.Unlock()
 	if !c.entregar(evento{id: id, conn: pc, msg: m}) {
 		return
 	}
@@ -223,6 +267,46 @@ func (c *Coordinador) leer(id int, pc *protocolo.Conexion) {
 		if !c.entregar(evento{id: id, msg: m, err: err}) || err != nil {
 			return
 		}
+	}
+}
+
+// ErrNodoDesconocido: CortarNodo no encontró un nodo conectado con ese nombre.
+var ErrNodoDesconocido = errors.New("cluster: no hay un nodo conectado con ese nombre")
+
+// CortarNodo cierra la conexión TCP del nodo, como si se cortara el cable (modo
+// demo de la API, #65). No toca el estado del entrenamiento: la lectora de esa
+// conexión recibe el error y el bucle de épocas descarta al nodo y reasigna sus
+// shards por el camino normal de una caída (ADR-0005). Si no hay entrenamiento
+// en curso, el descarte se procesa al empezar el siguiente. Se puede llamar
+// desde cualquier goroutine, también desde el Observador.
+func (c *Coordinador) CortarNodo(nombre string) error {
+	for {
+		// El nombre se retira bajo el mutex antes de cerrar: dos cortes
+		// concurrentes (o seguidos, con el bucle en reposo) no eligen la misma
+		// conexión, y un nodo que se reconecta con el mismo nombre (otro id) es
+		// el siguiente en cortarse (PR-84 H1). conns conserva la entrada hasta
+		// que la lectora termine, para Tiempos y Cerrar.
+		c.muConns.Lock()
+		var pc *protocolo.Conexion
+		for id, n := range c.nombres {
+			if n == nombre {
+				pc = c.conns[id]
+				delete(c.nombres, id)
+				break
+			}
+		}
+		c.muConns.Unlock()
+		if pc == nil {
+			return fmt.Errorf("%w: %q", ErrNodoDesconocido, nombre)
+		}
+		err := pc.Cerrar()
+		if errors.Is(err, net.ErrClosed) {
+			continue // ya la cerró el bucle (descarte) o Cerrar: probar con otra del mismo nombre
+		}
+		if err == nil {
+			c.op.Log("demo: se corta la conexión del nodo %s", nombre)
+		}
+		return err
 	}
 }
 
@@ -280,6 +364,10 @@ func (c *Coordinador) GradienteErr(w []float64) (ml.Gradiente, error) {
 	}
 	ini := time.Now()
 	clear(c.calcNodo)
+	clear(c.envioNodo)
+	clear(c.ultimoNodo)
+	clear(c.shardsNodo)
+	clear(c.cpuNodo)
 	c.calcSuma = 0
 	c.w = w
 	for s := range c.listo {
@@ -326,7 +414,11 @@ func (c *Coordinador) GradienteErr(w []float64) (ml.Gradiente, error) {
 	c.tiempos.SegCalculoMax += float64(calcMax) / 1e6
 	c.tiempos.SegCalculoSuma += float64(c.calcSuma) / 1e6
 	c.muEstado.Unlock()
+	c.cerrarMetricas()
 	c.publicar(g.Perdida)
+	if c.op.Observador != nil {
+		c.emitir(Evento{Tipo: EvEpoca, Epoca: c.epoca, Perdida: g.Perdida, Pesos: append([]float64(nil), w...)})
+	}
 	return g, nil
 }
 
@@ -362,15 +454,25 @@ func (c *Coordinador) despachar(s int) error {
 			if c.asignado[s] {
 				c.reasign++
 				c.op.Log("época %d: shard %d reasignado a %s", c.epoca, s, c.nodos[j].nombre)
+				c.emitir(Evento{Tipo: EvReasignacion, Epoca: c.epoca, Nodo: c.nodos[j].nombre, Shard: shard(s)})
 			}
 			c.asignado[s] = true
 		}
+		// La marca de la latencia va ANTES de escribir en el socket (PR-92 H1): en
+		// cuanto los bytes salen, el nodo puede calcular y responder mientras esta
+		// goroutine todavía no vuelve de enviarTarea. Así la latencia siempre
+		// contiene el cálculo e incluye la codificación y la escritura de la tarea.
+		inicioEnvio := time.Now()
 		if err := c.enviarTarea(j, s); err != nil {
 			c.descartar(j, fmt.Sprintf("error de envío: %v", err))
 			continue
 		}
 		c.enviado[s] = true
 		c.vence[s] = time.Now().Add(c.op.TimeoutEpoca) // plazo propio del shard
+		if _, ok := c.envioNodo[j]; !ok {
+			c.envioNodo[j] = inicioEnvio // la latencia del nodo cuenta desde su primera tarea
+		}
+		c.emitir(Evento{Tipo: EvTarea, Epoca: c.epoca, Nodo: c.nodos[j].nombre, Shard: shard(s)})
 		return nil
 	}
 }
@@ -450,6 +552,9 @@ func (c *Coordinador) descartar(j int, motivo string) {
 	}
 	c.op.Log("época %d: nodo %s descartado: %s", c.epoca, n.nombre, motivo)
 	c.publicarNodos()
+	if c.op.Observador != nil {
+		c.emitir(Evento{Tipo: EvDescarte, Epoca: c.epoca, Nodo: n.nombre, Detalle: motivo, Nodos: c.vistaNodos()})
+	}
 }
 
 // proximoVencimiento es el menor plazo entre los shards en curso.
@@ -489,6 +594,9 @@ func (c *Coordinador) atender(ev evento) bool {
 		})
 		c.op.Log("nodo %s registrado desde %s (%d workers)", ev.msg.Nodo, ev.conn.Remoto(), ev.msg.Workers)
 		c.publicarNodos()
+		if c.op.Observador != nil {
+			c.emitir(Evento{Tipo: EvRegistro, Epoca: c.epoca, Nodo: ev.msg.Nodo, Nodos: c.vistaNodos()})
+		}
 		return false
 	}
 	j := c.porID[ev.id]
@@ -526,6 +634,20 @@ func (c *Coordinador) atender(ev evento) bool {
 		c.listo[m.Shard] = true
 		c.calcNodo[j] += m.MicrosCalculo // un nodo con varios shards los calcula en serie
 		c.calcSuma += m.MicrosCalculo
+		ahora := time.Now()
+		c.ultimoNodo[j] = ahora
+		c.shardsNodo[j]++
+		if m.MicrosCPU != nil && c.cpuNodo[j] >= 0 {
+			c.cpuNodo[j] += *m.MicrosCPU
+		} else {
+			c.cpuNodo[j] = -1 // un shard sin dato: el uso de CPU de la época no se informa
+		}
+		var idaVuelta int64
+		if t, ok := c.envioNodo[j]; ok {
+			idaVuelta = ahora.Sub(t).Microseconds()
+		}
+		c.emitir(Evento{Tipo: EvGradiente, Epoca: c.epoca, Nodo: n.nombre, Shard: shard(m.Shard), Micros: m.MicrosCalculo,
+			MicrosCPU: m.MicrosCPU, MicrosIdaVuelta: idaVuelta})
 		return true
 	case protocolo.Error:
 		c.descartar(j, "el nodo informó: "+m.Detalle)
@@ -543,6 +665,7 @@ func (c *Coordinador) abortar(err error) error {
 	c.estado.Error = err.Error()
 	c.muEstado.Unlock()
 	c.op.Log("entrenamiento abortado: %v", err)
+	c.emitir(Evento{Tipo: EvAbortado, Epoca: c.epoca, Detalle: err.Error()})
 	return err
 }
 
@@ -558,7 +681,14 @@ func (c *Coordinador) avisarFin(motivo string) {
 func (c *Coordinador) Terminar() {
 	c.muBucle.Lock()
 	defer c.muBucle.Unlock()
+	// Tras un fallo ya se avisó `fin` (abortado) y se emitió EvAbortado; y un
+	// segundo Terminar no repite el aviso ni el evento.
+	if c.fallo != nil || c.terminado {
+		return
+	}
+	c.terminado = true
 	c.avisarFin(protocolo.MotivoCompleto)
+	c.emitir(Evento{Tipo: EvFin, Epoca: c.epoca})
 }
 
 // Cerrar deja de aceptar nodos, cierra todas las conexiones y espera a que
@@ -633,11 +763,33 @@ func (c *Coordinador) publicarNodos() {
 	c.muEstado.Unlock()
 }
 
+// cerrarMetricas guarda en cada nodo que calculó en esta época sus métricas
+// (#91). Solo mide: no toca pesos, parciales ni el orden de la reducción. Cada
+// época crea un *MetricasNodo nuevo, así las copias publicadas no cambian.
+func (c *Coordinador) cerrarMetricas() {
+	for j, calc := range c.calcNodo {
+		n := c.nodos[j]
+		ini, ok1 := c.envioNodo[j]
+		fin, ok2 := c.ultimoNodo[j]
+		if !ok1 || !ok2 {
+			continue
+		}
+		lat := fin.Sub(ini).Microseconds()
+		m := &MetricasNodo{Epoca: c.epoca, Shards: c.shardsNodo[j], CalculoMs: float64(calc) / 1e3,
+			LatenciaMs: float64(lat) / 1e3, RedMs: float64(max(lat-calc, 0)) / 1e3}
+		if cpu := c.cpuNodo[j]; cpu >= 0 && calc > 0 && n.workers > 0 {
+			u := min(float64(cpu)/(float64(calc)*float64(n.workers)), 1)
+			m.UsoCPU = &u
+		}
+		n.met = m
+	}
+}
+
 func (c *Coordinador) vistaNodos() []EstadoNodo {
 	vista := make([]EstadoNodo, len(c.nodos))
 	for j, n := range c.nodos {
 		vista[j] = EstadoNodo{Nombre: n.nombre, Remoto: n.conn.Remoto(), Workers: n.workers,
-			Sano: n.sano, Carga: c.carga(j), Motivo: n.motivo}
+			Sano: n.sano, Carga: c.carga(j), Motivo: n.motivo, Metricas: n.met}
 	}
 	return vista
 }

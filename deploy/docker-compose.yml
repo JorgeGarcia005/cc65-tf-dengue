@@ -23,13 +23,25 @@
 #   API=:8080 docker compose -f deploy/docker-compose.yml -f deploy/docker-compose.api.yml up --build
 name: cc65-tf
 
+# informe:imagenes
 x-imagen: &imagen
   image: cc65-tf
   build:
     context: ..
     dockerfile: deploy/Dockerfile
 
+# Imagen de la Parte A (perfil «datos»): los tres servicios declaran cómo
+# construirla, así `run --no-deps gold …` o `run --no-deps entrenar …` la
+# construyen en un clon limpio en vez de buscarla en Docker Hub (PR-94 H1).
+x-imagen-datos: &imagen-datos
+  image: cc65-tf-datos
+  build:
+    context: ..
+    dockerfile: deploy/Dockerfile.datos
+# /informe:imagenes
+
 services:
+  # informe:coordinator
   coordinator:
     <<: *imagen
     user: "${USUARIO:-65532:65532}"
@@ -54,10 +66,13 @@ services:
     expose:
       - "9000"
     networks: [cluster]
+  # /informe:coordinator
 
+  # informe:node
   node:
     <<: *imagen
-    # Sin nombre de contenedor fijo: `--scale node=N` crea node-1 … node-N.
+    # Sin nombre de contenedor fijo: NODOS=N crea node-1 … node-N y fija -nodos
+    # del coordinador; usar solo --scale lo dejaría esperando otra cantidad.
     command:
       - /usr/local/bin/node
       - -coordinador=coordinator:9000
@@ -68,10 +83,12 @@ services:
     deploy:
       replicas: ${NODOS:-3}
     networks: [cluster]
+  # /informe:node
 
   # Bases de datos del modo servicio (ADR-0006): MongoDB persistente y Redis
   # como caché de predicciones. Solo en la red interna; el coordinador las usa
   # cuando corre con docker-compose.api.yml.
+  # informe:bases
   mongo:
     image: mongo:7.0.14
     volumes: [mongo-datos:/data/db]
@@ -92,6 +109,49 @@ services:
       timeout: 3s
       retries: 12
     networks: [cluster]
+  # /informe:bases
+
+  # ---- Parte A en Docker (perfil «datos», auditoría TB2 B1) ----------------
+  # Del CSV bronze al gold y al modelo inicial, en contenedores y en orden:
+  #   docker compose -f deploy/docker-compose.yml --profile datos up entrenar
+  # Requiere data/bronze/vigilancia_dengue_2000_2025.csv (make data o descarga
+  # manual, ver README). Escriben en ../data y ../reports del anfitrión con las
+  # mismas rutas que `go run` (directorio de trabajo /trabajo). No usan la red.
+  # informe:datos
+  loader:
+    <<: *imagen-datos
+    profiles: [datos]
+    user: "${USUARIO:-65532:65532}"
+    command: ["/usr/local/bin/loader"]
+    volumes:
+      - ../data:/trabajo/data
+      - ../reports:/trabajo/reports
+    network_mode: none
+  gold:
+    <<: *imagen-datos
+    profiles: [datos]
+    user: "${USUARIO:-65532:65532}"
+    command: ["/usr/local/bin/gold", "-shards=${NODOS:-3}"]
+    volumes:
+      - ../data:/trabajo/data
+      - ../reports:/trabajo/reports
+    network_mode: none
+    depends_on:
+      loader:
+        condition: service_completed_successfully
+  entrenar:
+    <<: *imagen-datos
+    profiles: [datos]
+    user: "${USUARIO:-65532:65532}"
+    command: ["/usr/local/bin/entrenar", "-epocas=${EPOCAS:-600}", "-tasa=${TASA:-2}", "-lambda=${LAMBDA:-0.0001}"]
+    volumes:
+      - ../data:/trabajo/data
+      - ../reports:/trabajo/reports
+    network_mode: none
+    depends_on:
+      gold:
+        condition: service_completed_successfully
+  # /informe:datos
 
 volumes:
   mongo-datos: {}
