@@ -27,9 +27,17 @@ Nota: Elaboración propia a partir de `AGENTS.md`.
 - **Integración continua** en cada Pull Request: `gofmt`, `go vet` y `go test -race`; pruebas de la SPA; MongoDB y Redis reales; Spin; validación del OpenAPI; imagen de Docker con el clúster y la prueba de caída de un nodo. Un Pull Request con el CI en rojo no se integra.
 - **Integración con *merge commit*** en la TB2 desde el Pull Request #86, para que la historia conserve cada Pull Request como una unidad; los anteriores de la TB2 (#74 a #85) y los de la PC3 y la PC4 se integraron por *squash*, un commit por Pull Request.
 
+La @fig:ci muestra la última corrida del CI sobre `integracion/tb2`, la del último Pull Request integrado antes del cierre: todos sus trabajos terminan en verde. Son los mismos controles de la lista anterior, cada uno en su propio trabajo: Go (`gofmt`, `go vet` y `go test -race`), la SPA (tipos, tests, *build* e imagen), MongoDB y Redis con tests de integración, Spin con el modelo del protocolo y sus mutantes, la validez del OpenAPI, Docker (imagen, clúster y caída de un nodo) y la sincronía del ecosistema de agentes. Corren en una máquina limpia de GitHub, no en la de un integrante.
+
+<!-- captura: Última corrida del CI en integracion/tb2 con todos sus trabajos en verde {#fig:ci} [capturas/m-github-ci.png] -->
+
 La evidencia siguiente, tomada del repositorio al cerrar el informe, muestra las ramas principales, las etiquetas de cada entrega, los Pull Requests integrados y los commits de cada autor:
 
 <!-- evidencia: evidencias/gestion.txt -->
+
+La @fig:prs muestra los mismos Pull Requests en GitHub: todos los de la TB2 apuntan a `integracion/tb2` y figuran como integrados (*Merged*), cada uno con el número de su issue en el título. Es la regla «un Pull Request por issue» vista desde la plataforma, y complementa la lista de la evidencia anterior, que sale de la historia de Git.
+
+<!-- captura: Pull Requests de la TB2 integrados en integracion/tb2 {#fig:prs} [capturas/m-github-prs.png] -->
 
 ## 19.2 Tablero Kanban
 

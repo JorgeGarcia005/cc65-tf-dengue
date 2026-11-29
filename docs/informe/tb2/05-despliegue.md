@@ -649,7 +649,7 @@ Las salidas siguientes se guardaron con `scripts/evidencias-tb2.sh` en la máqui
 
 <!-- captura: Arranque del sistema completo en la terminal: docker compose up --build -d y docker compose ps {#fig:despliegue-terminal} [capturas/m-despliegue-terminal.png] -->
 
-En Docker Desktop (@fig:despliegue-docker-desktop), los siete contenedores aparecen agrupados bajo el proyecto `cc65-tf`, con su imagen, su estado y los dos únicos puertos publicados en el anfitrión: el de la API y el de la SPA. Los nodos, MongoDB y Redis no publican puertos: solo son accesibles dentro de la red interna `cluster`, como se describió en la sección 5.4.
+En Docker Desktop (@fig:despliegue-docker-desktop), los siete contenedores del sistema aparecen en ejecución bajo el proyecto `cc65-tf`, junto a los tres de la Parte A (`loader`, `gold` y `entrenar`), que ya terminaron porque solo corren una vez para preparar los datos. Cada uno muestra su imagen y su estado, y solo dos publican un puerto en el anfitrión: el de la API y el de la SPA. Los nodos, MongoDB y Redis no publican puertos: solo son accesibles dentro de la red interna `cluster`, como se describió en la sección 5.4.
 
 <!-- captura: Los siete contenedores del sistema en Docker Desktop {#fig:despliegue-docker-desktop} [capturas/m-despliegue-docker-desktop.png] -->
 
