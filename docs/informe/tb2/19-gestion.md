@@ -35,7 +35,7 @@ La evidencia siguiente, tomada del repositorio al cerrar el informe, muestra las
 
 <!-- evidencia: evidencias/gestion.txt -->
 
-La @fig:prs muestra los mismos Pull Requests en GitHub: todos los de la TB2 apuntan a `integracion/tb2` y figuran como integrados (*Merged*), cada uno con el número de su issue en el título. Es la regla «un Pull Request por issue» vista desde la plataforma, y complementa la lista de la evidencia anterior, que sale de la historia de Git.
+La @fig:prs muestra los mismos Pull Requests en GitHub: todos los de la TB2 apuntan a `integracion/tb2` y figuran como integrados (*Merged*), cada uno con el número de su issue en el título y con todas las verificaciones del CI en verde, y aparecen Pull Requests de los dos integrantes. Es la regla «un Pull Request por issue» vista desde la plataforma, y complementa la lista de la evidencia anterior, que sale de la historia de Git.
 
 <!-- captura: Pull Requests de la TB2 integrados en integracion/tb2 {#fig:prs} [capturas/m-github-prs.png] -->
 
