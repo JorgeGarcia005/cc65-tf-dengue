@@ -71,7 +71,8 @@ services:
   # informe:node
   node:
     <<: *imagen
-    # Sin nombre de contenedor fijo: `--scale node=N` crea node-1 … node-N.
+    # Sin nombre de contenedor fijo: NODOS=N crea node-1 … node-N y fija -nodos
+    # del coordinador; usar solo --scale lo dejaría esperando otra cantidad.
     command:
       - /usr/local/bin/node
       - -coordinador=coordinator:9000

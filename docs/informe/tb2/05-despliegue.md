@@ -8,15 +8,15 @@ El sistema usa tres imágenes propias, una por tipo de proceso, y las imágenes 
 
 Tabla: Imágenes del despliegue {#tab:imagenes}
 
-| Imagen | Archivo | Qué contiene | Servicios que la usan |
-|---|---|---|---|
-| `cc65-tf` | `deploy/Dockerfile` | `coordinator` y `node` | `coordinator`, `node` (N réplicas) |
-| `cc65-tf-datos` | `deploy/Dockerfile.datos` | `loader`, `gold` y `entrenar` (Parte A) | `loader`, `gold`, `entrenar` (perfil `datos`) |
-| `cc65-tf-web` | `deploy/Dockerfile.web` | `web` (servidor estático en Go) y el *build* de la SPA | `web` |
-| `mongo:7.0.14` | Oficial | MongoDB | `mongo` |
-| `redis:7.4.1` | Oficial | Redis | `redis` |
+| Imagen | Archivo | Qué contiene | Servicios que la usan | Tamaño |
+|---|---|---|---|---:|
+| `cc65-tf` | `deploy/Dockerfile` | `coordinator` y `node` | `coordinator`, `node` (N réplicas) | <!--v:.TamanoImagen "cc65-tf"-->—<!--/v--> |
+| `cc65-tf-datos` | `deploy/Dockerfile.datos` | `loader`, `gold` y `entrenar` (Parte A) | `loader`, `gold`, `entrenar` (perfil `datos`) | <!--v:.TamanoImagen "cc65-tf-datos"-->—<!--/v--> |
+| `cc65-tf-web` | `deploy/Dockerfile.web` | `web` (servidor estático en Go) y el *build* de la SPA | `web` | <!--v:.TamanoImagen "cc65-tf-web"-->—<!--/v--> |
+| `mongo:7.0.14` | Oficial | MongoDB | `mongo` | <!--v:.TamanoImagen "mongo"-->—<!--/v--> |
+| `redis:7.4.1` | Oficial | Redis | `redis` | <!--v:.TamanoImagen "redis"-->—<!--/v--> |
 
-Nota: Las versiones de MongoDB y Redis están fijadas para que el despliegue sea reproducible. Fuente: `deploy/`.
+Nota: Las versiones de MongoDB y Redis están fijadas para que el despliegue sea reproducible. El tamaño es el que informa `docker image ls` en la máquina de referencia (evidencia del paso «servicio», sección 5.7). Fuente: `deploy/`.
 
 **Imagen del clúster.** La primera etapa (`construccion`) descarga los módulos de Go en una capa propia, que Docker reutiliza mientras `go.mod` no cambie, y compila los dos binarios con `CGO_ENABLED=0` (binarios estáticos, sin la biblioteca de C, que distroless no trae), `-trimpath` (sin rutas de la máquina que compiló) y `-ldflags="-s -w"` (sin tabla de símbolos). Copia también `docs/api`, porque el contrato OpenAPI se incrusta en el binario del coordinador con `go:embed` para servir Swagger. La segunda etapa solo copia `/out/` y declara el usuario `nonroot` y el puerto 9000 del protocolo de los nodos. El comando por defecto es el coordinador; los nodos lo cambian en Compose.
 
@@ -203,7 +203,8 @@ coordinator:
 # deploy/docker-compose.yml
 node:
   <<: *imagen
-  # Sin nombre de contenedor fijo: `--scale node=N` crea node-1 … node-N.
+  # Sin nombre de contenedor fijo: NODOS=N crea node-1 … node-N y fija -nodos
+  # del coordinador; usar solo --scale lo dejaría esperando otra cantidad.
   command:
     - /usr/local/bin/node
     - -coordinador=coordinator:9000

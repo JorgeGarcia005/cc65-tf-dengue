@@ -149,6 +149,10 @@ p_servicio() {
   done
   "${SERV[@]}" logs --no-color coordinator | grep -q "la API acepta entrenamientos" ||
     { echo "los nodos no se registraron en 3 minutos"; "${SERV[@]}" logs --no-color coordinator; return 1; }
+  # cmd/informe lee este bloque para la columna de tamaños de #tab:imagenes.
+  echo "-- imágenes del despliegue (docker image ls)"
+  docker image ls --filter 'reference=cc65-tf*' --filter 'reference=mongo:7.0.14' --filter 'reference=redis:7.4.1' \
+    --format 'table {{.Repository}}\t{{.Tag}}\t{{.Size}}'
   echo "-- docker compose ps"
   "${SERV[@]}" ps --format 'table {{.Service}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'
   echo "-- log de arranque del coordinador"
